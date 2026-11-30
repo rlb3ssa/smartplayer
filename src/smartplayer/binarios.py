@@ -5,6 +5,7 @@ Ordem de busca de cada ferramenta:
   2. dentro do pacote (AppImage: $APPDIR/usr/bin e $APPDIR/usr/lib);
   3. ferramentas baixadas sob demanda (~/.local/share/smartplayer/bin);
   4. o sistema (PATH, ~/.local/bin, pastas de bibliotecas).
+Modelos de IA: veja pastas_do_modelo (pacote, SMARTPLAYER_MODELOS, pasta do usuário).
 
 `smartplayer --diagnostico` mostra o que foi encontrado, de onde, a versão e os recursos que faltam.
 Este módulo não importa Qt nem mpv (é usado também pelo servidor MCP).
@@ -37,8 +38,13 @@ def _base_pacote() -> Path | None:
 
 # ---------------------------------------------------------------- modelos de IA (embutidos ou do usuário)
 # No AppImage os modelos vêm DENTRO do pacote, em usr/share/smartplayer/modelos/<subpasta>/<arquivo> (mesma estrutura de
-# ~/.local/share/smartplayer/modelos), somente leitura e já conferidos (SHA-256) no build. A busca olha o pacote PRIMEIRO
-# e depois a pasta do usuário. Empacotado, nada é baixado (downloads_permitidos() = False).
+# ~/.local/share/smartplayer/modelos), somente leitura e já conferidos (SHA-256) no build. A busca olha o pacote PRIMEIRO,
+# depois as pastas de SMARTPLAYER_MODELOS e por fim a pasta do usuário. Empacotado, nada é baixado
+# (downloads_permitidos() = False).
+#
+# SMARTPLAYER_MODELOS: modelos já instalados fora do app (ex.: em /opt), separados por ":". Cada item é uma pasta que
+# contém <modelo>/... (ex.: /opt/htdemucs, que tem htdemucs-ft-voz/) ou `<modelo>=<pasta do modelo>`
+# (ex.: whisper=/opt/whisper-ggml). Assim o app usa esses arquivos em vez de baixar cópias.
 def pasta_modelos_pacote() -> Path | None:
     base = _base_pacote()
     if base is None:
@@ -50,20 +56,35 @@ def pasta_modelos_pacote() -> Path | None:
     return None
 
 
-def pastas_modelos() -> list[Path]:
-    """Onde procurar modelos, em ordem: o pacote (se houver) e a pasta do usuário."""
+def _modelos_externos() -> list[tuple[str | None, Path]]:
+    """Itens de SMARTPLAYER_MODELOS: (None, pasta com <modelo>/...) ou (modelo, pasta do próprio modelo)."""
+    r = []
+    for item in os.environ.get("SMARTPLAYER_MODELOS", "").split(os.pathsep):
+        item = item.strip()
+        if not item:
+            continue
+        nome, sep, pasta = item.partition("=")
+        r.append((nome.strip(), Path(pasta.strip()).expanduser()) if sep else (None, Path(item).expanduser()))
+    return r
+
+
+def pastas_do_modelo(nome: str, usuario: bool = True) -> list[Path]:
+    """Pastas onde o modelo `nome` pode estar, em ordem: pacote, SMARTPLAYER_MODELOS e (se `usuario`) a pasta do
+    usuário, que é onde um download grava."""
     pac = pasta_modelos_pacote()
-    return ([pac] if pac else []) + [MODELOS_DIR]
+    r = [pac / nome] if pac else []
+    r += [p if m == nome else p / nome for m, p in _modelos_externos() if m in (None, nome)]
+    return r + ([MODELOS_DIR / nome] if usuario else [])
 
 
-def caminho_modelo(*partes: str) -> Path:
-    """Primeiro `<pasta>/<partes...>` que existe (pacote antes do usuário); se nenhum, o caminho na pasta do usuário
-    (onde um download, quando permitido, gravaria)."""
-    for d in pastas_modelos():
+def caminho_modelo(nome: str, *partes: str) -> Path:
+    """Primeiro `<pasta do modelo>/<partes...>` que existe (pacote, SMARTPLAYER_MODELOS, usuário); se nenhum, o
+    caminho na pasta do usuário (onde um download, quando permitido, gravaria)."""
+    for d in pastas_do_modelo(nome):
         p = d.joinpath(*partes)
         if p.exists():
             return p
-    return MODELOS_DIR.joinpath(*partes)
+    return MODELOS_DIR.joinpath(nome, *partes)
 
 
 def modelo_embutido(p: Path) -> bool:

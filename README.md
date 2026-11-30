@@ -106,7 +106,10 @@ claude mcp add smartplayer -- "$(pwd)/.venv/bin/smartplayer-mcp"   # conecta ao 
 
 No código-fonte, `uv run smartplayer --instalar` registra a versão de desenvolvimento (`smartplayer-dev`).
 Do código-fonte as IAs são opcionais: `uv sync --extra ia` instala o ONNX Runtime; os modelos, o `deep-filter` e o
-`whisper-cli` (compilado na máquina) são obtidos no primeiro uso, com versão e SHA-256 fixados.
+`whisper-cli` (compilado na máquina) são obtidos no primeiro uso, com versão e SHA-256 fixados. Se já estiverem
+instalados no sistema, nada é baixado: `whisper-cli` e `deep-filter` são achados pelo `PATH`, e os modelos por
+`SMARTPLAYER_MODELOS` (pastas separadas por `:`; cada item é uma pasta com `<modelo>/...` ou `<modelo>=<pasta>`), ex.:
+`SMARTPLAYER_MODELOS=whisper=/opt/whisper-ggml:lama=/opt/lama:sam2.1-tiny=/opt/sam2.1-tiny:sam2.1-small=/opt/sam2.1-small:/opt/htdemucs`.
 
 ## Ferramentas MCP (para assistentes de IA)
 Esta seção é para a IA que controla o editor (e para quem quer saber exatamente o que ela consegue fazer).

@@ -131,13 +131,13 @@ def _mb(n: int) -> str:
 
 
 def _pasta_modelo(nome: str) -> Path:
-    """Pasta do modelo: a embutida no pacote (AppImage, somente leitura) se tiver todos os arquivos; senão a do
-    usuário (MODELOS_OBJ_DIR/<nome>, onde o download grava)."""
+    """Pasta do modelo: a embutida no pacote (AppImage, somente leitura) ou uma de SMARTPLAYER_MODELOS, se tiver todos
+    os arquivos; senão a do usuário (MODELOS_OBJ_DIR/<nome>, onde o download grava)."""
     m = MODELOS.get(nome)
     if m:
-        for d in binarios.pastas_modelos():
-            if d != MODELOS_OBJ_DIR and all((d / nome / Path(a).name).is_file() for a, _, _ in m["arquivos"]):
-                return d / nome
+        for d in binarios.pastas_do_modelo(nome, usuario=False):
+            if all((d / Path(a).name).is_file() for a, _, _ in m["arquivos"]):
+                return d
     return MODELOS_OBJ_DIR / nome
 
 

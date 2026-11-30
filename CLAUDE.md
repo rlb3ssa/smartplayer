@@ -45,6 +45,9 @@ Edições pesadas (ffmpeg) rodam no processo do MCP via `core.py`; depois o MCP 
 - MCP de desenvolvimento registrado como `smartplayer-dev` → `.venv/bin/smartplayer-mcp`.
   Mudou `mcp_server.py` ou as assinaturas das ferramentas? Avise o usuário para rodar `/mcp` e reconectar.
 - O player padrão do usuário (duplo clique em mídia) é a versão dev: `~/.local/share/applications/smartplayer-dev.desktop`.
+- Nesta máquina nada é baixado nem copiado para `~/.local/share/smartplayer`: `whisper-cli`, `deep-filter`, `ffmpeg` etc.
+  vêm de `/opt/bin` (PATH) e os modelos de `/opt` via `SMARTPLAYER_MODELOS`, definido em `/etc/profile.d/10-opt.sh`
+  (inventário em `/opt/MANIFESTO.tsv`). Modelo novo: instale em `/opt/<nome>` e acrescente na variável.
 
 ### Recarga automática
 Salvar qualquer `.py` (exceto só `mcp_server.py`) reinicia a janela sozinha, mantendo arquivo, posição, pausa,
@@ -71,7 +74,8 @@ cancelar/fechar/estado, `predefinicao`, `trecho`=índice no combo, `limite_mb`, 
   do `uv.lock` no pacote; licenças em `usr/share/doc/smartplayer/python/`), compila o whisper-cli portátil, põe o
   `deep-filter` em `usr/bin` e os modelos em `usr/share/smartplayer/modelos/` (`packaging/modelos.py`: whisper small,
   SAM 2.1 tiny, LaMa e os `"embutir": True` do `separar.MODELOS`). Modelos SEMPRE por `binarios.caminho_modelo()` /
-  `pastas_modelos()` (pacote primeiro, somente leitura; depois `~/.local/share/smartplayer/modelos`); antes de baixar,
+  `pastas_do_modelo()` (pacote primeiro, somente leitura; depois `SMARTPLAYER_MODELOS`; por fim
+  `~/.local/share/smartplayer/modelos`, onde o download grava); antes de baixar,
   `binarios.downloads_permitidos()` (False empacotado → erro claro). Modelo novo que deve ir no pacote: marque-o
   (`"embutir": True`) ou inclua em `MODELOS_EMBUTIDOS` do build e confira o tamanho (< 2 GiB por arquivo na Release).
   Empacotado, a dica "uv sync --extra ia" do `objetos.py` nunca aparece (`_dica_ia`).
@@ -171,7 +175,7 @@ cancelar/fechar/estado, `predefinicao`, `trecho`=índice no combo, `limite_mb`, 
   (`GGML_NATIVE=OFF` + `GGML_BACKEND_DL` + `GGML_CPU_ALL_VARIANTS`: libggml/libwhisper em .so com RPATH `$ORIGIN` e
   14 variantes `libggml-cpu-*.so`, escolhidas ao rodar pela CPU). A ggml procura as variantes na pasta do executável
   E na pasta atual: por isso `_rodar_whisper` roda com `cwd` = pasta do executável. Do código-fonte, o
-  `whisper-cli` fica em `~/.local/share/smartplayer/bin` (compilar nativo, estático: `python -m smartplayer.fala
+  `whisper-cli` vem do PATH ou de `~/.local/share/smartplayer/bin` (compilar nativo, estático: `python -m smartplayer.fala
   --instalar-whisper`; `--status` mostra motor/modelos). Os tempos de segmento do whisper vêm arredondados em janelas de
   ~4 s: use o DTW (`--dtw base` **com `-nfa`**; com flash attention o `t_dtw` sai −1 sem aviso). Não use `--vad` junto:
   ele remapeia só os segmentos, não os tokens/DTW. Legenda queimada: gerar `.ass` com PlayRes = vídeo e estilo no

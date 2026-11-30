@@ -317,7 +317,7 @@ install -m755 "$DL/$DF_ARQ" "$APPDIR/usr/bin/deep-filter"
 "$APPDIR/usr/bin/deep-filter" --version
 
 # Modelos de IA (somente leitura em usr/share/smartplayer/modelos, mesma estrutura de ~/.local/share/smartplayer/modelos;
-# o app procura aqui primeiro — binarios.pastas_modelos)
+# o app procura aqui primeiro — binarios.pastas_do_modelo)
 msg "Modelos de IA embutidos"
 memoria
 mkdir -p "$APPDIR/usr/share/smartplayer/modelos"

@@ -2985,10 +2985,13 @@ def _intensidade_db(intensidade) -> float:
 
 
 def modelo_rnnoise() -> Path | None:
-    """Primeiro modelo .rnnn em ~/.local/share/smartplayer/modelos/rnnoise (nada é baixado)."""
-    pasta = MODELOS_DIR / "rnnoise"
-    ms = sorted(pasta.glob("*.rnnn")) if pasta.is_dir() else []
-    return ms[0] if ms else None
+    """Primeiro modelo .rnnn nas pastas do modelo "rnnoise" (SMARTPLAYER_MODELOS ou
+    ~/.local/share/smartplayer/modelos/rnnoise; nada é baixado)."""
+    for pasta in binarios.pastas_do_modelo("rnnoise"):
+        ms = sorted(pasta.glob("*.rnnn")) if pasta.is_dir() else []
+        if ms:
+            return ms[0]
+    return None
 
 
 def _editar_audio(doc: Documento, grafo: list[str], saidas: dict[int, str], descricao: str,
