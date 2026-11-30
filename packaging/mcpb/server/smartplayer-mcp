@@ -24,7 +24,7 @@ for arq in "$HOME"/Applications/SmartPlayer-*.AppImage; do
 done
 rodar "$recente"
 
-echo "SmartPlayer não encontrado. Baixe o AppImage em https://github.com/rlb3ssa/ai-editor/releases e rode:" >&2
+echo "SmartPlayer não encontrado. Baixe o AppImage em https://github.com/rlb3ssa/smartplayer/releases e rode:" >&2
 echo "  chmod +x SmartPlayer-*.AppImage && ./SmartPlayer-*.AppImage --instalar" >&2
 echo "(ou guarde o AppImage em ~/Applications, ou defina SMARTPLAYER_APPIMAGE com o caminho dele)" >&2
 exit 1

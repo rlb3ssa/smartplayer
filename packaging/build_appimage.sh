@@ -410,7 +410,7 @@ done
 {
     echo "# Componentes deste AppImage (gerado em $(date -u +%Y-%m-%dT%H:%MZ) por packaging/build_appimage.sh)"
     echo
-    echo "SmartPlayer $VERSAO — GPL-3.0-or-later — https://github.com/rlb3ssa/ai-editor"
+    echo "SmartPlayer $VERSAO — GPL-3.0-or-later — https://github.com/rlb3ssa/smartplayer"
     if [ "$FFMPEG_ORIGEM" = sistema ]; then
         echo "ffmpeg/ffprobe $FFMPEG_VER — do Ubuntu (ver lista de pacotes abaixo)"
     else

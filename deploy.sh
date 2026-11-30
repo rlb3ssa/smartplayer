@@ -98,7 +98,7 @@ fazer git tag -a "$TAG" -m "SmartPlayer $VERSAO"
 echo
 if [ $PUSH = 1 ]; then
     fazer git push origin main "$TAG"
-    echo "Enviado. Acompanhe o build em https://github.com/rlb3ssa/ai-editor/actions"
+    echo "Enviado. Acompanhe o build em https://github.com/rlb3ssa/smartplayer/actions"
 else
     echo "Para publicar (dispara o GitHub Actions):"
     echo "  git push origin main $TAG"

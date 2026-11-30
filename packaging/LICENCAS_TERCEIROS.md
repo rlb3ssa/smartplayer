@@ -33,7 +33,7 @@ incluído no AppImage em `usr/share/doc/smartplayer/` e na página da Release).
 | appimagetool / runtime type2 | 1.9.1 / `20251108` |
 
 ## Oferta de código-fonte (GPL, seção 6)
-- **SmartPlayer**: https://github.com/rlb3ssa/ai-editor — a tag `vX.Y.Z` corresponde exatamente ao AppImage `X.Y.Z`,
+- **SmartPlayer**: https://github.com/rlb3ssa/smartplayer — a tag `vX.Y.Z` corresponde exatamente ao AppImage `X.Y.Z`,
   e o script de empacotamento (`packaging/`) faz parte do código-fonte.
 - **Binários de terceiros**: os links abaixo apontam para o código-fonte correspondente. Se algum link deixar de
   funcionar, abra uma issue no repositório que fornecemos uma cópia do código-fonte correspondente por no mínimo

@@ -54,7 +54,7 @@ Demucs v4 (separar voz e instrumentos), SAM 2.1 e LaMa (objetos) sobre o ONNX Ru
 totalmente offline. Precisa de um Linux x86-64 com glibc 2.39 ou mais nova (Ubuntu 24.04, Fedora 40, Debian 13...) e
 do `perl` do sistema (para o ExifTool).
 
-1. Baixe `SmartPlayer-X.Y.Z-x86_64.AppImage` na página de [Releases](https://github.com/rlb3ssa/ai-editor/releases)
+1. Baixe `SmartPlayer-X.Y.Z-x86_64.AppImage` na página de [Releases](https://github.com/rlb3ssa/smartplayer/releases)
    (confira com o `SHA256SUMS.txt`) e guarde num lugar fixo, por exemplo `~/Applications/`.
 2. Dê permissão e instale a integração com o sistema e com o Claude:
    ```bash

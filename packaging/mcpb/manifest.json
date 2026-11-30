@@ -11,10 +11,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/rlb3ssa/ai-editor"
+    "url": "https://github.com/rlb3ssa/smartplayer"
   },
-  "homepage": "https://github.com/rlb3ssa/ai-editor",
-  "support": "https://github.com/rlb3ssa/ai-editor/issues",
+  "homepage": "https://github.com/rlb3ssa/smartplayer",
+  "support": "https://github.com/rlb3ssa/smartplayer/issues",
   "icon": "icon.png",
   "server": {
     "type": "binary",
