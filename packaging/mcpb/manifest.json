@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.3",
-  "name": "ai-editor",
-  "display_name": "AI Editor",
+  "name": "smartplayer",
+  "display_name": "SmartPlayer",
   "version": "0.0.0",
   "description": "Player e editor de vídeo/áudio para Linux controlado pelo Claude: cortes, áudio, exportação e metadados com ffmpeg, tudo local.",
-  "long_description": "Conecta o Claude Desktop ao **AI Editor** (AppImage). A janela do player mostra o vídeo; o Claude edita com ffmpeg no seu computador, sempre em versões temporárias (o original só muda quando você pede para salvar).\n\nRequer o AppImage instalado com `AI_Editor-*.AppImage --instalar` (cria `~/.local/bin/ai-editor`).",
+  "long_description": "Conecta o Claude Desktop ao **SmartPlayer** (AppImage). A janela do player mostra o vídeo; o Claude edita com ffmpeg no seu computador, sempre em versões temporárias (o original só muda quando você pede para salvar).\n\nRequer o AppImage instalado com `SmartPlayer-*.AppImage --instalar` (cria `~/.local/bin/smartplayer`).",
   "author": {
     "name": "Richardson Bessa",
     "url": "https://github.com/rlb3ssa"
@@ -18,9 +18,9 @@
   "icon": "icon.png",
   "server": {
     "type": "binary",
-    "entry_point": "server/ai-editor-mcp",
+    "entry_point": "server/smartplayer-mcp",
     "mcp_config": {
-      "command": "${__dirname}/server/ai-editor-mcp",
+      "command": "${__dirname}/server/smartplayer-mcp",
       "args": [],
       "env": {}
     }

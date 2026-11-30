@@ -10,7 +10,7 @@ Tudo roda na máquina do usuário, em CPU:
     entrada), escolhendo entre as 3 saídas a mais coerente com a anterior. Ver `segmentar`.
   - remoção: LaMa (Apache-2.0) em ONNX (`opencv/inpainting_lama`, entrada fixa 512x512), aplicado num recorte em
     volta da máscara; ou plano de fundo temporal (câmera parada), ou borrão (sem modelo).
-  - modelos baixados no primeiro uso para ~/.local/share/ai-editor/modelos/<nome>/, de URLs com revisão (commit)
+  - modelos baixados no primeiro uso para ~/.local/share/smartplayer/modelos/<nome>/, de URLs com revisão (commit)
     fixa e conferidos por SHA-256 fixo neste arquivo; download em `.parcial` + renomeio atômico. Só arquivos de
     pesos (dados ONNX) — nada é executado.
 
@@ -20,7 +20,7 @@ nativo (`_cmd_versao`), com a mesma matriz de cor na ida e na volta.
 Antes de abrir um modelo, confere a memória livre (`MemAvailable`) e espera se estiver curta; durante a inferência,
 pausa se cair abaixo de 1,2 GB. Uma tarefa de IA por vez, também entre processos (`trava_ia`).
 
-Máscaras: vídeo em tons de cinza sem perda (FFV1 em .mkv) em ~/.cache/ai-editor/mascaras/<hash do original>/
+Máscaras: vídeo em tons de cinza sem perda (FFV1 em .mkv) em ~/.cache/smartplayer/mascaras/<hash do original>/
 (fora de `.versoes/`, que o `desfazer` da última versão apaga), com um .json descrevendo o trecho (quadro inicial,
 quantidade, fps, tamanho, arquivo de origem). Apagadas depois de 7 dias sem uso.
 
@@ -55,11 +55,11 @@ except ImportError:  # pragma: no cover
     np = None
 
 DICA_IA = ("as funções de objetos precisam do ONNX Runtime (opcional). Habilite com `uv sync --extra ia` "
-           "(no código-fonte) ou `pip install onnxruntime numpy` no mesmo Python do AI Editor")
+           "(no código-fonte) ou `pip install onnxruntime numpy` no mesmo Python do SmartPlayer")
 # Empacotado (AppImage/PyInstaller) o ONNX Runtime vem DENTRO do pacote: se faltar, o pacote está quebrado e a dica
 # de `uv sync`/`pip` não serve para nada.
 DICA_IA_PACOTE = ("o ONNX Runtime deveria vir dentro do AppImage, mas não carregou ({erro}). Baixe o AppImage de "
-                  "novo; se persistir, rode `ai-editor --diagnostico` e abra uma issue com a saída")
+                  "novo; se persistir, rode `smartplayer --diagnostico` e abra uma issue com a saída")
 
 
 def _dica_ia(erro: BaseException | None = None) -> str:
@@ -205,7 +205,7 @@ def _baixar(url: str, final: Path, sha256: str, tamanho: int, progresso=None, ca
     h = hashlib.sha256()
     lido = 0
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "ai-editor"})
+        req = urllib.request.Request(url, headers={"User-Agent": "smartplayer"})
         with os.fdopen(fd, "wb") as out, urllib.request.urlopen(req, timeout=60) as resp:
             while True:
                 if cancelar and cancelar():
@@ -462,7 +462,7 @@ _IA_LOCAL = threading.local()  # .n (aninhamento da trava entre processos), .tar
 @contextlib.contextmanager
 def trava_ia(cancelar=None, aviso=None):
     """Uma tarefa de IA por vez: na thread (fila do processo) e entre processos (flock em
-    ~/.cache/ai-editor/ia.lock — outro servidor MCP ou outra janela). Reentrante na mesma thread. A espera
+    ~/.cache/smartplayer/ia.lock — outro servidor MCP ou outra janela). Reentrante na mesma thread. A espera
     respeita o cancelamento (tarefa na fila cancela na hora)."""
     while not _TRAVA_IA.acquire(timeout=0.2):
         if cancelar and cancelar():
@@ -1117,7 +1117,7 @@ MASCARAS_VALIDADE_S = 7 * 86400  # máscaras sem uso há 7 dias são apagadas
 
 
 def pasta_mascaras(doc: Documento) -> Path:
-    """Pasta das máscaras do documento: ~/.cache/ai-editor/mascaras/<hash do caminho do original>/.
+    """Pasta das máscaras do documento: ~/.cache/smartplayer/mascaras/<hash do caminho do original>/.
     Fica FORA de `.versoes/` de propósito: `desfazer` da última versão apaga aquela pasta inteira, e a máscara
     tem que sobreviver para tentar outro método de remoção."""
     chave = hashlib.sha256(str(doc.original).encode()).hexdigest()[:16]
@@ -1126,7 +1126,7 @@ def pasta_mascaras(doc: Documento) -> Path:
 
 def _limpar_mascaras_velhas() -> None:
     agora = time.time()
-    for f in core.CACHE_DIR.glob("ai-editor-mascara-*.f16"):  # temporário de segmentação interrompida
+    for f in core.CACHE_DIR.glob("smartplayer-mascara-*.f16"):  # temporário de segmentação interrompida
         try:
             if agora - f.stat().st_mtime > 3600:
                 f.unlink()
@@ -1287,7 +1287,7 @@ def segmentar(doc: Documento, tempo: float, pontos=None, pontos_negativos=None, 
     A propagação vai para a frente e para trás a partir do primeiro quadro com prompt; nos quadros sem prompt, o
     prompt sai da máscara do quadro vizinho (caixa ampliada + ponto interno). `passo_quadros`=k roda o SAM a cada k
     quadros (os do meio repetem a máscara anterior; k vezes mais rápido, menos preciso).
-    Grava a máscara (FFV1 cinza) + .json em ~/.cache/ai-editor/mascaras/<hash do original>/ e devolve resumo +
+    Grava a máscara (FFV1 cinza) + .json em ~/.cache/smartplayer/mascaras/<hash do original>/ e devolve resumo +
     quadros de conferência."""
     if np is None:
         raise IAIndisponivel(_dica_ia())
@@ -1398,7 +1398,7 @@ def _segmentar(doc, tempo, pontos, pontos_negativos, caixa, inicio, fim, extras,
     semente = None  # resultado do quadro do prompt (calculado na ida para trás, reaproveitado na ida para a frente)
     try:
         if n_tras:
-            tras_arq = tempfile.NamedTemporaryFile(prefix="ai-editor-mascara-", suffix=".f16", delete=False,
+            tras_arq = tempfile.NamedTemporaryFile(prefix="smartplayer-mascara-", suffix=".f16", delete=False,
                                                    dir=core.CACHE_DIR if core.CACHE_DIR.is_dir() else None)
             tras_arq.close()
             tras = np.memmap(tras_arq.name, dtype=np.float16, mode="w+", shape=(n_tras, 256, 256))

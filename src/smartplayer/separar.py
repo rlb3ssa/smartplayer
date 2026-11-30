@@ -3,7 +3,7 @@
 Modelos (Meta, Demucs v4 "Hybrid Transformer", código e pesos MIT), exportados para ONNX pelo StemSplit
 (Hugging Face, MIT, STFT/iSTFT dentro do grafo, pesos guardados em fp16 e calculados em fp32). Vão DENTRO do
 AppImage (`"embutir": True`; `objetos._pasta_modelo` olha o pacote primeiro); do código-fonte são baixados no
-primeiro uso para ~/.local/share/ai-editor/modelos/<nome>/ com revisão, tamanho e SHA-256 fixos:
+primeiro uso para ~/.local/share/smartplayer/modelos/<nome>/ com revisão, tamanho e SHA-256 fixos:
   - `htdemucs-ft-voz`: o especialista em voz do htdemucs_ft (o melhor Demucs para voz) — modos de voz;
   - `htdemucs-ft-bateria`/`-baixo`/`-outros`: os outros especialistas (instrumentos, qualidade alta/máxima);
   - `htdemucs`: 4 fontes numa rede só (instrumentos rápida; reforço na máxima);
@@ -24,7 +24,7 @@ Como o áudio passa pela rede:
 Sessão ONNX: 4 threads, sem a arena de memória e SEM `ConstantFolding` — com ele o ONNX Runtime desdobra os
 índices da iSTFT do export em constantes enormes (pico medido de 6–8 GB); sem ele, ~1,4 GB e a mesma velocidade.
 
-Sem Qt (usado pelo servidor MCP). `python -m ai_editor.separar [--baixar MODELO...]`: situação dos modelos.
+Sem Qt (usado pelo servidor MCP). `python -m smartplayer.separar [--baixar MODELO...]`: situação dos modelos.
 """
 from __future__ import annotations
 
@@ -877,7 +877,7 @@ def espectrograma(fontes: list[tuple[Path, int, str]], inicio: float, fim: float
 def main(argv: list[str] | None = None) -> int:
     import argparse
     import json
-    ap = argparse.ArgumentParser(prog="python -m ai_editor.separar", description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(prog="python -m smartplayer.separar", description=__doc__.split("\n")[0])
     ap.add_argument("--baixar", nargs="*", metavar="MODELO", help=f"baixa modelos ({', '.join(MODELOS)})")
     args = ap.parse_args(argv)
     for nome in args.baixar or []:

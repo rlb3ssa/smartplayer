@@ -1,6 +1,6 @@
 """Poda o bundle do PyInstaller dentro do AppDir (chamado pelo build_appimage.sh).
 
-1. Remove plugins do Qt que o AI Editor não usa e que puxam bibliotecas grandes
+1. Remove plugins do Qt que o SmartPlayer não usa e que puxam bibliotecas grandes
    (teclado virtual → QtQuick/QML; PDF; tema GTK3 → GTK inteiro; eglfs/vnc/linuxfb).
 2. Remove as bibliotecas de `_internal/` que nada mais referencia (fecho transitivo de DT_NEEDED a partir
    do executável, dos módulos Python, dos plugins do Qt que sobraram e da libmpv em usr/lib).
@@ -67,7 +67,7 @@ def main() -> int:
             if p.name.startswith("lib") and p.is_file() and eh_elf(p):
                 podaveis[p.name] = p.resolve()
     # Raízes: tudo que é ELF fora dessas duas pastas (executável, módulos Python, plugins Qt) + usr/lib.
-    raizes = [appdir / "usr" / "bin" / "ai-editor"]
+    raizes = [appdir / "usr" / "bin" / "smartplayer"]
     for p in interno.rglob("*"):
         if p.is_file() and not p.is_symlink() and p.parent not in (interno, qt / "lib") and eh_elf(p):
             raizes.append(p)

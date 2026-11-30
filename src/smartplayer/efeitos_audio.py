@@ -73,8 +73,8 @@ def tem_filtro(nome: str) -> bool:
 def _exigir(nome: str, para: str) -> None:
     if not tem_filtro(nome):
         raise RuntimeError(f"o ffmpeg em uso ({core.FFMPEG[0]}) não tem o filtro '{nome}', necessário para {para}. "
-                           "O AppImage do AI Editor já traz um ffmpeg completo; do código-fonte, instale um ffmpeg "
-                           "com esse filtro ou aponte AI_EDITOR_FFMPEG para ele (veja `ai-editor --diagnostico`).")
+                           "O AppImage do SmartPlayer já traz um ffmpeg completo; do código-fonte, instale um ffmpeg "
+                           "com esse filtro ou aponte SMARTPLAYER_FFMPEG para ele (veja `smartplayer --diagnostico`).")
 
 
 @functools.lru_cache(maxsize=32)

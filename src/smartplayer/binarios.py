@@ -1,12 +1,12 @@
 """Localização das ferramentas externas (ffmpeg, mediainfo, exiftool, libmpv...).
 
 Ordem de busca de cada ferramenta:
-  1. variável de ambiente AI_EDITOR_<NOME> (ex.: AI_EDITOR_FFMPEG=/opt/ffmpeg/bin/ffmpeg) — para testes;
+  1. variável de ambiente SMARTPLAYER_<NOME> (ex.: SMARTPLAYER_FFMPEG=/opt/ffmpeg/bin/ffmpeg) — para testes;
   2. dentro do pacote (AppImage: $APPDIR/usr/bin e $APPDIR/usr/lib);
-  3. ferramentas baixadas sob demanda (~/.local/share/ai-editor/bin);
+  3. ferramentas baixadas sob demanda (~/.local/share/smartplayer/bin);
   4. o sistema (PATH, ~/.local/bin, pastas de bibliotecas).
 
-`ai-editor --diagnostico` mostra o que foi encontrado, de onde, a versão e os recursos que faltam.
+`smartplayer --diagnostico` mostra o que foi encontrado, de onde, a versão e os recursos que faltam.
 Este módulo não importa Qt nem mpv (é usado também pelo servidor MCP).
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DADOS_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "ai-editor"
+DADOS_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "smartplayer"
 BIN_SOB_DEMANDA = DADOS_DIR / "bin"
 MODELOS_DIR = DADOS_DIR / "modelos"
 
@@ -36,15 +36,15 @@ def _base_pacote() -> Path | None:
 
 
 # ---------------------------------------------------------------- modelos de IA (embutidos ou do usuário)
-# No AppImage os modelos vêm DENTRO do pacote, em usr/share/ai-editor/modelos/<subpasta>/<arquivo> (mesma estrutura de
-# ~/.local/share/ai-editor/modelos), somente leitura e já conferidos (SHA-256) no build. A busca olha o pacote PRIMEIRO
+# No AppImage os modelos vêm DENTRO do pacote, em usr/share/smartplayer/modelos/<subpasta>/<arquivo> (mesma estrutura de
+# ~/.local/share/smartplayer/modelos), somente leitura e já conferidos (SHA-256) no build. A busca olha o pacote PRIMEIRO
 # e depois a pasta do usuário. Empacotado, nada é baixado (downloads_permitidos() = False).
 def pasta_modelos_pacote() -> Path | None:
     base = _base_pacote()
     if base is None:
         return None
-    for p in (base / "share" / "ai-editor" / "modelos",                     # AppImage ($APPDIR/usr)
-              Path(sys.executable).resolve().parent.parent / "share" / "ai-editor" / "modelos"):  # PyInstaller
+    for p in (base / "share" / "smartplayer" / "modelos",                     # AppImage ($APPDIR/usr)
+              Path(sys.executable).resolve().parent.parent / "share" / "smartplayer" / "modelos"):  # PyInstaller
         if p.is_dir():
             return p
     return None
@@ -74,8 +74,8 @@ def modelo_embutido(p: Path) -> bool:
 
 def downloads_permitidos() -> bool:
     """Do código-fonte, modelos e ferramentas faltando são baixados sob demanda. Empacotado (AppImage), nunca:
-    tudo o que o app usa já vem dentro (AI_EDITOR_PERMITIR_DOWNLOADS=1 reabilita, para testes)."""
-    return _base_pacote() is None or os.environ.get("AI_EDITOR_PERMITIR_DOWNLOADS") == "1"
+    tudo o que o app usa já vem dentro (SMARTPLAYER_PERMITIR_DOWNLOADS=1 reabilita, para testes)."""
+    return _base_pacote() is None or os.environ.get("SMARTPLAYER_PERMITIR_DOWNLOADS") == "1"
 
 
 def modelos_embutidos() -> list[dict]:
@@ -109,7 +109,7 @@ class Ferramenta:
 
     @property
     def env(self) -> str:
-        return "AI_EDITOR_" + re.sub(r"\W", "_", self.nome).upper()
+        return "SMARTPLAYER_" + re.sub(r"\W", "_", self.nome).upper()
 
 
 REGISTRO: dict[str, Ferramenta] = {f.nome: f for f in [
@@ -132,10 +132,10 @@ REGISTRO: dict[str, Ferramenta] = {f.nome: f for f in [
     Ferramenta("whisper-cli", "legendas e transcrição (whisper.cpp)", "MIT",
                obrigatoria=False, sob_demanda=True, versao_cmd=["--version"],
                versao_rx=r"version:\s*([\w.\-]+)",
-               dica="compile o whisper.cpp fixado (1–2 min, sem sudo): python -m ai_editor.fala --instalar-whisper"),
+               dica="compile o whisper.cpp fixado (1–2 min, sem sudo): python -m smartplayer.fala --instalar-whisper"),
     Ferramenta("deep-filter", "redução de ruído com rede neural (DeepFilterNet 3)", "MIT/Apache-2.0",
                obrigatoria=False, sob_demanda=True, versao_cmd=["--version"],
-               dica="baixado sozinho no primeiro uso (~36 MB) ou: python -m ai_editor.deepfilter --instalar"),
+               dica="baixado sozinho no primeiro uso (~36 MB) ou: python -m smartplayer.deepfilter --instalar"),
 ]}
 
 # Recursos do ffmpeg usados (ou planejados) pelo app: (tipo, nome, obrigatório?, para quê)
@@ -380,7 +380,7 @@ def diagnostico() -> dict:
 
 def imprimir_diagnostico() -> int:
     d = diagnostico()
-    print(f"AI Editor — diagnóstico ({'pacote: ' + d['pacote'] if d['pacote'] else 'rodando do código-fonte'})\n")
+    print(f"SmartPlayer — diagnóstico ({'pacote: ' + d['pacote'] if d['pacote'] else 'rodando do código-fonte'})\n")
     for i in d["ferramentas"]:
         if i["encontrada"]:
             s = f"  ✔ {i['ferramenta']:<12} {i['versao'] or '':<14} [{i['origem']}] {i['caminho']}"

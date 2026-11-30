@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Gera o AppImage do AI Editor com tudo embutido (Python + Qt + ONNX Runtime, libmpv, ffmpeg/ffprobe, mediainfo,
+# Gera o AppImage do SmartPlayer com tudo embutido (Python + Qt + ONNX Runtime, libmpv, ffmpeg/ffprobe, mediainfo,
 # exiftool, c2patool, whisper-cli portátil, deep-filter) e os modelos de IA: o AppImage não baixa nada ao rodar.
 #
-#   packaging/build_appimage.sh            # build completo → dist/AI_Editor-<versão>-x86_64.AppImage (+ .zsync)
+#   packaging/build_appimage.sh            # build completo → dist/SmartPlayer-<versão>-x86_64.AppImage (+ .zsync)
 #
 # Requisitos (Ubuntu 24.04): uv, libmpv2, mediainfo, perl, patchelf (ou uvx), curl, xz-utils, dpkg,
 # g++ e make (build-essential) e cmake (do sistema ou, sem ele, o pacote pip `cmake` via uvx) para o whisper.cpp.
-# Downloads e arquivos intermediários ficam em $AI_EDITOR_BUILD_DIR (padrão ~/.cache/ai-editor-build), fora do repo.
+# Downloads e arquivos intermediários ficam em $SMARTPLAYER_BUILD_DIR (padrão ~/.cache/smartplayer-build), fora do repo.
 # Variáveis úteis: FFMPEG_ORIGEM, COMP, JOBS (paralelismo do mksquashfs).
 #
 # Tudo o que é baixado tem versão fixa e é conferido com packaging/SHA256SUMS (sha256sum -c) logo após o download.
@@ -16,10 +16,10 @@ set -euo pipefail
 export LC_ALL=C.UTF-8   # o PyInstaller lê a saída do ldconfig e não entende mensagens traduzidas
 
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
-BUILD="${AI_EDITOR_BUILD_DIR:-$HOME/.cache/ai-editor-build}"
+BUILD="${SMARTPLAYER_BUILD_DIR:-$HOME/.cache/smartplayer-build}"
 DL="$BUILD/downloads"
 APPDIR="$BUILD/AppDir"
-DIST="${AI_EDITOR_DIST:-$RAIZ/dist}"
+DIST="${SMARTPLAYER_DIST:-$RAIZ/dist}"
 JOBS="${JOBS:-4}"
 
 # FFMPEG_ORIGEM=btbn (padrão): build GPL do FFmpeg-Builds, versão nova e independente do sistema.
@@ -34,14 +34,14 @@ FFMPEG_ARQ="ffmpeg-n8.1.3-34-ga35157abb9-linux64-gpl-shared-8.1.tar.xz"
 FFMPEG_URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/$FFMPEG_RELEASE/$FFMPEG_ARQ"
 EXIFTOOL_VERSAO="13.62"
 C2PATOOL_VERSAO="0.27.22"
-# whisper.cpp: a versão vem de src/ai_editor/fala.py (WHISPER_VERSAO), a mesma do build local sob demanda; o tarball
+# whisper.cpp: a versão vem de src/smartplayer/fala.py (WHISPER_VERSAO), a mesma do build local sob demanda; o tarball
 # é conferido aqui pelo SHA256SUMS e de novo pelo fala.py (WHISPER_TARBALL_SHA256).
-WHISPER_VERSAO="$(sed -n 's/^WHISPER_VERSAO = "\(.*\)"/\1/p' "$RAIZ/src/ai_editor/fala.py")"
+WHISPER_VERSAO="$(sed -n 's/^WHISPER_VERSAO = "\(.*\)"/\1/p' "$RAIZ/src/smartplayer/fala.py")"
 WHISPER_URL="https://github.com/ggml-org/whisper.cpp/archive/refs/tags/${WHISPER_VERSAO}.tar.gz"
 WHISPER_ARQ="whisper.cpp-${WHISPER_VERSAO}.tar.gz"
-# DeepFilterNet (deep-filter, binário musl estático oficial): versão e SHA-256 de src/ai_editor/deepfilter.py, repetidos
+# DeepFilterNet (deep-filter, binário musl estático oficial): versão e SHA-256 de src/smartplayer/deepfilter.py, repetidos
 # no SHA256SUMS. As licenças (MIT e Apache-2.0) vêm do repositório na mesma tag.
-DF_VERSAO="$(sed -n 's/^VERSAO = "\(.*\)"/\1/p' "$RAIZ/src/ai_editor/deepfilter.py")"
+DF_VERSAO="$(sed -n 's/^VERSAO = "\(.*\)"/\1/p' "$RAIZ/src/smartplayer/deepfilter.py")"
 DF_URL="https://github.com/Rikorose/DeepFilterNet/releases/download/v${DF_VERSAO}/deep-filter-${DF_VERSAO}-x86_64-unknown-linux-musl"
 DF_ARQ="deep-filter-${DF_VERSAO}-x86_64-unknown-linux-musl"
 DF_LICENCAS="https://raw.githubusercontent.com/Rikorose/DeepFilterNet/v${DF_VERSAO}"
@@ -57,10 +57,10 @@ RUNTIME_URL="https://github.com/AppImage/type2-runtime/releases/download/$RUNTIM
 SUMS="$RAIZ/packaging/SHA256SUMS"
 ATUALIZAR_SUMS=0
 [ "${1:-}" = --atualizar-sums ] && ATUALIZAR_SUMS=1
-ATUALIZACAO="gh-releases-zsync|rlb3ssa|ai-editor|latest|AI_Editor-*x86_64.AppImage.zsync"
+ATUALIZACAO="gh-releases-zsync|rlb3ssa|smartplayer|latest|SmartPlayer-*x86_64.AppImage.zsync"
 
 VERSAO="$(sed -n 's/^version = "\(.*\)"/\1/p' "$RAIZ/pyproject.toml" | head -1)"
-SAIDA="$DIST/AI_Editor-${VERSAO}-x86_64.AppImage"
+SAIDA="$DIST/SmartPlayer-${VERSAO}-x86_64.AppImage"
 
 # Bibliotecas que NÃO vão no AppImage: base do sistema e as que precisam casar com o driver/servidor gráfico/de som.
 # Exceção proposital: a família xcb-util (libxcb-cursor, -icccm, -image, -keysyms, -render-util, -util) VAI no pacote —
@@ -163,14 +163,14 @@ for m in QtWebEngineCore QtWebEngineWidgets QtWebEngineQuick QtWebChannel QtWebS
          QtHttpServer QtAxContainer QtConcurrent QtXml QtSvgWidgets QtPrintSupport; do
     EXCLUIR_PY+=(--exclude-module "PySide6.$m")
 done
-uv run --frozen --extra ia pyinstaller --noconfirm --clean --onedir --name ai-editor \
+uv run --frozen --extra ia pyinstaller --noconfirm --clean --onedir --name smartplayer \
     --distpath "$BUILD/pyi/dist" --workpath "$BUILD/pyi/work" --specpath "$BUILD/pyi" \
     --paths "$RAIZ/src" \
-    --collect-submodules ai_editor \
-    --add-data "$RAIZ/src/ai_editor/recursos:ai_editor/recursos" \
+    --collect-submodules smartplayer \
+    --add-data "$RAIZ/src/smartplayer/recursos:smartplayer/recursos" \
     --collect-data qtawesome \
     --hidden-import onnxruntime \
-    --copy-metadata ai-editor \
+    --copy-metadata smartplayer \
     --exclude-module tkinter --exclude-module matplotlib --exclude-module IPython \
     "${EXCLUIR_PY[@]}" \
     "$RAIZ/packaging/entrada.py"
@@ -178,9 +178,9 @@ uv run --frozen --extra ia pyinstaller --noconfirm --clean --onedir --name ai-ed
 # ---------------------------------------------------------------- AppDir
 msg "Montando o AppDir em $APPDIR"
 rm -rf "$APPDIR"
-mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/doc/ai-editor" \
+mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/doc/smartplayer" \
          "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/scalable/apps"
-cp -a "$BUILD/pyi/dist/ai-editor/." "$APPDIR/usr/bin/"
+cp -a "$BUILD/pyi/dist/smartplayer/." "$APPDIR/usr/bin/"
 INTERNO="$APPDIR/usr/bin/_internal"
 # O PyInstaller pode ter recolhido a libmpv do sistema (o python-mpv usa ctypes); ela vai para usr/lib.
 rm -f "$INTERNO"/libmpv.so*
@@ -225,24 +225,24 @@ for so in "$FF"/lib/*.so.*; do  # só os nomes com soname (sem os links de desen
 done
 ln -s ../lib/ffmpeg/bin/ffmpeg "$APPDIR/usr/bin/ffmpeg"
 ln -s ../lib/ffmpeg/bin/ffprobe "$APPDIR/usr/bin/ffprobe"
-cp "$FF/LICENSE.txt" "$APPDIR/usr/share/doc/ai-editor/ffmpeg-LICENSE.txt"
+cp "$FF/LICENSE.txt" "$APPDIR/usr/share/doc/smartplayer/ffmpeg-LICENSE.txt"
 # O tarball do BtbN só traz o LICENSE.txt do FFmpeg; as bibliotecas linkadas estaticamente nas libav* (x264, x265,
 # libvpx, dav1d...) vêm da receita: registra repositório + commit de cada uma e copia a licença da própria receita.
-mkdir -p "$APPDIR/usr/share/doc/ai-editor/ffmpeg"
-cp "$RECEITA/LICENSE" "$APPDIR/usr/share/doc/ai-editor/ffmpeg/FFmpeg-Builds-LICENSE"
+mkdir -p "$APPDIR/usr/share/doc/smartplayer/ffmpeg"
+cp "$RECEITA/LICENSE" "$APPDIR/usr/share/doc/smartplayer/ffmpeg/FFmpeg-Builds-LICENSE"
 {
     echo "# Bibliotecas da receita BtbN/FFmpeg-Builds @ $FFMPEG_RECEITA ($FFMPEG_RELEASE, variante linux64-gpl-shared)"
     echo "# Receita: https://github.com/BtbN/FFmpeg-Builds/tree/$FFMPEG_RECEITA"
     echo "# Nem todas entram na variante linux64; as habilitadas aparecem em \`ffmpeg -version\` (configuration)."
     echo "# Cada linha: script da receita, repositório (código-fonte) e commit usados."
-    echo "# Textos das licenças comuns (GPL/LGPL/BSD/Apache/MPL): usr/share/doc/ai-editor/licencas-comuns/"
+    echo "# Textos das licenças comuns (GPL/LGPL/BSD/Apache/MPL): usr/share/doc/smartplayer/licencas-comuns/"
     find "$RECEITA/scripts.d" -name '*.sh' | sort | while read -r sc; do
         repo="$(sed -n 's/^SCRIPT_REPO="\(.*\)"/\1/p' "$sc" | head -1)"
         com="$(sed -n 's/^SCRIPT_\(COMMIT\|REV\|TAG\)="\(.*\)"/\2/p' "$sc" | head -1)"
         if [ -n "$repo" ]; then printf '%s\t%s\t%s\n' "${sc#"$RECEITA"/scripts.d/}" "$repo" "$com"; fi
     done
-} > "$APPDIR/usr/share/doc/ai-editor/ffmpeg/BIBLIOTECAS.tsv"
-"$APPDIR/usr/bin/ffmpeg" -hide_banner -version > "$APPDIR/usr/share/doc/ai-editor/ffmpeg/VERSAO.txt"
+} > "$APPDIR/usr/share/doc/smartplayer/ffmpeg/BIBLIOTECAS.tsv"
+"$APPDIR/usr/bin/ffmpeg" -hide_banner -version > "$APPDIR/usr/share/doc/smartplayer/ffmpeg/VERSAO.txt"
 FFMPEG_VER="$("$APPDIR/usr/bin/ffmpeg" -hide_banner -version | sed -n '1s/ffmpeg version \([^ ]*\).*/\1/p')"
 fi
 
@@ -284,12 +284,12 @@ install -m755 "$BUILD/c2patool/c2patool" "$APPDIR/usr/bin/c2patool"
 msg "whisper-cli $WHISPER_VERSAO (portátil)"
 memoria
 CHAVE_WHISPER="$(cd "$RAIZ" && uv run --frozen --extra ia python -c \
-    'from ai_editor import fala; print(fala.WHISPER_VERSAO, fala.WHISPER_TARBALL_SHA256, fala._OPCOES_CMAKE, fala._OPCOES_PORTATIL)' \
+    'from smartplayer import fala; print(fala.WHISPER_VERSAO, fala.WHISPER_TARBALL_SHA256, fala._OPCOES_CMAKE, fala._OPCOES_PORTATIL)' \
     | sha256sum | cut -c1-16)"
 WCACHE="$BUILD/whisper-portatil-$CHAVE_WHISPER"
 if [ ! -x "$WCACHE/whisper-cli" ]; then
     rm -rf "$BUILD"/whisper-portatil-*
-    (cd "$RAIZ" && AI_EDITOR_BUILD_DIR="$BUILD" uv run --frozen --extra ia python -m ai_editor.fala \
+    (cd "$RAIZ" && SMARTPLAYER_BUILD_DIR="$BUILD" uv run --frozen --extra ia python -m smartplayer.fala \
         --compilar-portatil "$WCACHE.tmp" --tarball "$DL/$WHISPER_ARQ" --jobs "$JOBS")
     mv "$WCACHE.tmp" "$WCACHE"
 fi
@@ -316,40 +316,40 @@ msg "deep-filter $DF_VERSAO"
 install -m755 "$DL/$DF_ARQ" "$APPDIR/usr/bin/deep-filter"
 "$APPDIR/usr/bin/deep-filter" --version
 
-# Modelos de IA (somente leitura em usr/share/ai-editor/modelos, mesma estrutura de ~/.local/share/ai-editor/modelos;
+# Modelos de IA (somente leitura em usr/share/smartplayer/modelos, mesma estrutura de ~/.local/share/smartplayer/modelos;
 # o app procura aqui primeiro — binarios.pastas_modelos)
 msg "Modelos de IA embutidos"
 memoria
-mkdir -p "$APPDIR/usr/share/ai-editor/modelos"
+mkdir -p "$APPDIR/usr/share/smartplayer/modelos"
 # shellcheck disable=SC2086
 (cd "$RAIZ" && uv run --frozen --extra ia python packaging/modelos.py "$BUILD/modelos-cache" \
-    "$APPDIR/usr/share/ai-editor/modelos" $MODELOS_EMBUTIDOS)
-du -sh "$APPDIR/usr/share/ai-editor/modelos"
+    "$APPDIR/usr/share/smartplayer/modelos" $MODELOS_EMBUTIDOS)
+du -sh "$APPDIR/usr/share/smartplayer/modelos"
 
 # ---------------------------------------------------------------- integração e documentos
 msg "Atalho, ícone, licenças"
 cp "$RAIZ/packaging/AppRun" "$APPDIR/AppRun"
 chmod +x "$APPDIR/AppRun"
-cp "$RAIZ/src/ai_editor/recursos/ai-editor.png" "$APPDIR/ai-editor.png"   # .DirIcon precisa ser PNG
-cp "$RAIZ/src/ai_editor/recursos/ai-editor.svg" "$APPDIR/usr/share/icons/hicolor/scalable/apps/ai-editor.svg"
-ln -s ai-editor.png "$APPDIR/.DirIcon"
-cat > "$APPDIR/ai-editor.desktop" <<EOF
+cp "$RAIZ/src/smartplayer/recursos/smartplayer.png" "$APPDIR/smartplayer.png"   # .DirIcon precisa ser PNG
+cp "$RAIZ/src/smartplayer/recursos/smartplayer.svg" "$APPDIR/usr/share/icons/hicolor/scalable/apps/smartplayer.svg"
+ln -s smartplayer.png "$APPDIR/.DirIcon"
+cat > "$APPDIR/smartplayer.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=AI Editor
+Name=SmartPlayer
 GenericName=Player e editor de vídeo
 Comment=Player e editor de vídeo e áudio controlado por IA (MCP)
-Exec=ai-editor %f
-Icon=ai-editor
+Exec=smartplayer %f
+Icon=smartplayer
 Terminal=false
 Categories=AudioVideo;Video;Player;AudioVideoEditing;
-StartupWMClass=ai-editor
+StartupWMClass=smartplayer
 MimeType=video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;audio/mpeg;audio/flac;audio/ogg;audio/x-wav;
 X-AppImage-Version=$VERSAO
 EOF
-cp "$APPDIR/ai-editor.desktop" "$APPDIR/usr/share/applications/"
+cp "$APPDIR/smartplayer.desktop" "$APPDIR/usr/share/applications/"
 
-DOC="$APPDIR/usr/share/doc/ai-editor"
+DOC="$APPDIR/usr/share/doc/smartplayer"
 cp "$RAIZ/LICENSE" "$DOC/LICENSE"
 cp "$RAIZ/packaging/LICENCAS_TERCEIROS.md" "$DOC/"
 cp "$ET/README" "$DOC/exiftool-README" 2>/dev/null || true
@@ -364,7 +364,7 @@ cp "$DL/deepfilternet-${DF_VERSAO}-LICENSE-MIT" "$DOC/deepfilternet/LICENSE-MIT"
 cp "$DL/deepfilternet-${DF_VERSAO}-LICENSE-APACHE" "$DOC/deepfilternet/LICENSE-APACHE"
 # Modelos: procedência (repositório, revisão, licença, SHA-256) de cada um; textos MIT/Apache-2.0 ao lado.
 mkdir -p "$DOC/modelos"
-for d in "$APPDIR"/usr/share/ai-editor/modelos/*/; do
+for d in "$APPDIR"/usr/share/smartplayer/modelos/*/; do
     n="$(basename "$d")"
     if [ -f "$d/ORIGEM.txt" ]; then cp "$d/ORIGEM.txt" "$DOC/modelos/$n-ORIGEM.txt"; fi
 done
@@ -410,14 +410,14 @@ done
 {
     echo "# Componentes deste AppImage (gerado em $(date -u +%Y-%m-%dT%H:%MZ) por packaging/build_appimage.sh)"
     echo
-    echo "AI Editor $VERSAO — GPL-3.0-or-later — https://github.com/rlb3ssa/ai-editor"
+    echo "SmartPlayer $VERSAO — GPL-3.0-or-later — https://github.com/rlb3ssa/ai-editor"
     if [ "$FFMPEG_ORIGEM" = sistema ]; then
         echo "ffmpeg/ffprobe $FFMPEG_VER — do Ubuntu (ver lista de pacotes abaixo)"
     else
         echo "ffmpeg/ffprobe $FFMPEG_VER — GPL-3.0 — build $FFMPEG_ARQ do release $FFMPEG_RELEASE"
         echo "    https://github.com/BtbN/FFmpeg-Builds/releases/tag/$FFMPEG_RELEASE"
         echo "    receita (commit $FFMPEG_RECEITA): https://github.com/BtbN/FFmpeg-Builds/tree/$FFMPEG_RECEITA"
-        echo "    fonte do FFmpeg: https://github.com/FFmpeg/FFmpeg ; bibliotecas embutidas: usr/share/doc/ai-editor/ffmpeg/BIBLIOTECAS.tsv"
+        echo "    fonte do FFmpeg: https://github.com/FFmpeg/FFmpeg ; bibliotecas embutidas: usr/share/doc/smartplayer/ffmpeg/BIBLIOTECAS.tsv"
     fi
     echo "exiftool $EXIFTOOL_VERSAO — Artistic/GPL-1.0+ — fonte: https://exiftool.org/ (incluso: usr/lib/exiftool)"
     echo "c2patool $C2PATOOL_VERSAO — MIT/Apache-2.0 — fonte: https://github.com/contentauth/c2pa-rs/tree/c2patool-v$C2PATOOL_VERSAO"
@@ -426,8 +426,8 @@ done
     echo "deep-filter (DeepFilterNet) $DF_VERSAO — MIT OR Apache-2.0 — binário oficial $DF_URL"
     echo "    fonte: https://github.com/Rikorose/DeepFilterNet/tree/v$DF_VERSAO"
     echo
-    echo "## Modelos de IA embutidos (usr/share/ai-editor/modelos; procedência em usr/share/doc/ai-editor/modelos/)"
-    for d in "$APPDIR"/usr/share/ai-editor/modelos/*/; do
+    echo "## Modelos de IA embutidos (usr/share/smartplayer/modelos; procedência em usr/share/doc/smartplayer/modelos/)"
+    for d in "$APPDIR"/usr/share/smartplayer/modelos/*/; do
         echo "$(basename "$d") — $(du -sm "$d" | cut -f1) MB"
         sed 's/^/    /' "$d/ORIGEM.txt" 2>/dev/null || true
     done
@@ -436,7 +436,7 @@ done
     (cd "$RAIZ" && uv export --frozen --no-dev --extra ia --no-hashes --no-emit-project --no-header | grep -v '^ *#' | sed 's/ ;.*//')
     echo
     echo "AppImage: appimagetool $APPIMAGETOOL_VERSAO, runtime type2 $RUNTIME_VERSAO (MIT) — https://github.com/AppImage"
-    echo "Licenças: usr/share/doc/ai-editor/{licencas-comuns,python,ubuntu,ffmpeg} (dentro do AppImage: --appimage-extract)"
+    echo "Licenças: usr/share/doc/smartplayer/{licencas-comuns,python,ubuntu,ffmpeg} (dentro do AppImage: --appimage-extract)"
     echo
     echo "## Programas e bibliotecas copiados do Ubuntu $(. /etc/os-release && echo "$VERSION_ID") (libmpv, mediainfo e dependências)"
     echo "Código-fonte de cada pacote: https://launchpad.net/ubuntu/+source/<pacote-fonte>/<versão>"
@@ -451,7 +451,7 @@ done
         pkg="$(dpkg -S "$(readlink -f "$lib")" 2>/dev/null | head -1 | sed 's/: .*//')"
         [ -n "$pkg" ] || pkg="$(dpkg -S "$lib" 2>/dev/null | head -1 | sed 's/: .*//')"
         if [ -n "$pkg" ]; then
-            # Licença do pacote Debian (copyright) junto, em usr/share/doc/ai-editor/ubuntu/<pacote>/
+            # Licença do pacote Debian (copyright) junto, em usr/share/doc/smartplayer/ubuntu/<pacote>/
             base="${pkg%%:*}"
             if [ -f "/usr/share/doc/$base/copyright" ] && [ ! -e "$DOC/ubuntu/$base/copyright" ]; then
                 mkdir -p "$DOC/ubuntu/$base" && cp -L "/usr/share/doc/$base/copyright" "$DOC/ubuntu/$base/copyright"

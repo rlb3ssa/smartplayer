@@ -1,4 +1,4 @@
-"""Servidor MCP do AI Editor: o Claude controla a janela e edita com ffmpeg."""
+"""Servidor MCP do SmartPlayer: o Claude controla a janela e edita com ffmpeg."""
 from __future__ import annotations
 
 import asyncio
@@ -24,7 +24,7 @@ mcp = MCPServer(
     version=_versao(),
     log_level="WARNING",
     instructions=(
-        "Controla a janela de vídeo do usuário (AI Editor) e edita com ffmpeg.\n"
+        "Controla a janela de vídeo do usuário (SmartPlayer) e edita com ffmpeg.\n"
         "- Tempos aceitam segundos (83.456), '1:23.456', '1500ms' ou palavras: 'atual'/'aqui', "
         "'inicio', 'fim', marcas 'm1', 'm2'... e expressões como 'atual-2' ou 'm3+0.5'.\n"
         "- O usuário marca N pontos na régua (botão de seta ou tecla I). As marcas são numeradas por ordem de "
@@ -38,7 +38,7 @@ mcp = MCPServer(
     ),
 )
 
-APP_CMD = [sys.executable, "-m", "ai_editor.app"]
+APP_CMD = [sys.executable, "-m", "smartplayer.app"]
 
 
 def ferramenta(fn):
@@ -588,7 +588,7 @@ async def reduzir_ruido(metodo: str = "afftdn", intensidade: str | float = "medi
       do perfil de ruído e ajusta o piso a partir do nível medido (sem pausas, estima pelo nível mais baixo).
     metodo='anlmdn': alternativa mais suave (médias não locais), ~10× mais lenta, reduz menos.
     metodo='rnnoise': rede neural para voz (arnndn); só funciona se houver um modelo .rnnn em
-      ~/.local/share/ai-editor/modelos/rnnoise/ (senão dá erro explicando).
+      ~/.local/share/smartplayer/modelos/rnnoise/ (senão dá erro explicando).
     metodo='deepfilternet': rede neural DeepFilterNet 3, a melhor para VOZ com ruído que muda (trânsito, vento,
       teclado, gente ao fundo, eco de sala); roda local na CPU (~3× o tempo real por núcleo, usa até 4 núcleos: 1 h de áudio ≈ 5–20 min; para
       vídeos longos rode e avise que demora).
@@ -1384,7 +1384,7 @@ def main():
 
 
 if __name__ == "__main__":
-    # `python -m ai_editor.mcp_server`: os módulos mcp_* registram no `ai_editor.mcp_server` importado, não neste
+    # `python -m smartplayer.mcp_server`: os módulos mcp_* registram no `smartplayer.mcp_server` importado, não neste
     # __main__ — roda o servidor daquele módulo para não perder as ferramentas deles
-    from ai_editor.mcp_server import main as _main
+    from smartplayer.mcp_server import main as _main
     _main()

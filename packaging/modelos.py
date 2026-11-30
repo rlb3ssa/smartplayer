@@ -4,8 +4,8 @@
 
 - <cache>: vira o XDG_DATA_HOME deste processo, então os downloads usam o próprio código do app (URLs com revisão
   fixa, tamanho e SHA-256 de `fala.MODELOS` / `objetos.MODELOS` / `separar.MODELOS`) e ficam em
-  <cache>/ai-editor/modelos/ — rebuilds não baixam de novo.
-- <destino>: AppDir/usr/share/ai-editor/modelos. Mesma estrutura de ~/.local/share/ai-editor/modelos
+  <cache>/smartplayer/modelos/ — rebuilds não baixam de novo.
+- <destino>: AppDir/usr/share/smartplayer/modelos. Mesma estrutura de ~/.local/share/smartplayer/modelos
   (whisper/ggml-*.bin, <modelo>/<arquivos>). Cada arquivo é conferido de novo (SHA-256 completo) ao copiar: o app
   confia nos arquivos embutidos (só confere o tamanho).
 """
@@ -39,13 +39,13 @@ def main() -> int:
     cache, destino, specs = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3:]
     os.environ["XDG_DATA_HOME"] = str(cache)  # antes de importar o app (binarios.MODELOS_DIR)
     os.environ.pop("APPDIR", None)
-    from ai_editor import fala, objetos
+    from smartplayer import fala, objetos
     if any(s.startswith("separar:") for s in specs):
-        from ai_editor import separar  # noqa: F401 — registra os modelos de separação em objetos.MODELOS
+        from smartplayer import separar  # noqa: F401 — registra os modelos de separação em objetos.MODELOS
     expandidos = []
     for spec in specs:  # separar:embutidos = os modelos marcados "embutir": True em separar.MODELOS
         if spec == "separar:embutidos":
-            from ai_editor import separar
+            from smartplayer import separar
             expandidos += [f"separar:{n}" for n, m in separar.MODELOS.items() if m.get("embutir")]
         else:
             expandidos.append(spec)

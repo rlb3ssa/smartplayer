@@ -1,12 +1,12 @@
-# AI Editor — componentes de terceiros e licenças
+# SmartPlayer — componentes de terceiros e licenças
 
-O AI Editor é software livre sob a **GPL-3.0-or-later** (arquivo `LICENSE`). O AppImage distribui, junto com o
+O SmartPlayer é software livre sob a **GPL-3.0-or-later** (arquivo `LICENSE`). O AppImage distribui, junto com o
 programa, os componentes abaixo. Cada um continua sob a própria licença; todas são compatíveis com a GPL-3.0.
 As versões exatas de cada build estão em `COMPONENTES.txt` (gerado pelo `packaging/build_appimage.sh` e
-incluído no AppImage em `usr/share/doc/ai-editor/` e na página da Release).
+incluído no AppImage em `usr/share/doc/smartplayer/` e na página da Release).
 
-### Textos das licenças dentro do AppImage (`usr/share/doc/ai-editor/`, veja com `--appimage-extract`)
-- `LICENSE` — GPL-3.0 do AI Editor; `licencas-comuns/` — GPL-2, GPL-3, LGPL-2.1, LGPL-3, Apache-2.0, BSD, MPL-2.0, Artistic.
+### Textos das licenças dentro do AppImage (`usr/share/doc/smartplayer/`, veja com `--appimage-extract`)
+- `LICENSE` — GPL-3.0 do SmartPlayer; `licencas-comuns/` — GPL-2, GPL-3, LGPL-2.1, LGPL-3, Apache-2.0, BSD, MPL-2.0, Artistic.
 - `python/<pacote>/` — arquivos de licença do `dist-info` de cada pacote Python embutido (+ o campo `License`).
   PySide6/shiboken6 não trazem o texto nas wheels: a pasta deles recebe a LGPL-3.0 (e a GPL-3.0 que ela incorpora).
 - `ubuntu/<pacote>/copyright` — o arquivo de copyright Debian de cada pacote do Ubuntu listado em `COMPONENTES.txt`.
@@ -28,12 +28,12 @@ incluído no AppImage em `usr/share/doc/ai-editor/` e na página da Release).
 | c2patool | 0.27.22 |
 | DeepFilterNet (`deep-filter`) | 0.5.6 — binário oficial `deep-filter-0.5.6-x86_64-unknown-linux-musl` |
 | Modelos de IA | Hugging Face com revisão (commit) fixa; tamanho e SHA-256 fixos em `fala.MODELOS`, `objetos.MODELOS`, `separar.MODELOS` |
-| whisper.cpp (código-fonte compilado no build) | v1.9.5 — `whisper.cpp-v1.9.5.tar.gz` (mesmo SHA-256 de `WHISPER_TARBALL_SHA256` em `src/ai_editor/fala.py`) |
+| whisper.cpp (código-fonte compilado no build) | v1.9.5 — `whisper.cpp-v1.9.5.tar.gz` (mesmo SHA-256 de `WHISPER_TARBALL_SHA256` em `src/smartplayer/fala.py`) |
 | ONNX Runtime e demais pacotes Python | versões e hashes do `uv.lock` (extra `ia`) |
 | appimagetool / runtime type2 | 1.9.1 / `20251108` |
 
 ## Oferta de código-fonte (GPL, seção 6)
-- **AI Editor**: https://github.com/rlb3ssa/ai-editor — a tag `vX.Y.Z` corresponde exatamente ao AppImage `X.Y.Z`,
+- **SmartPlayer**: https://github.com/rlb3ssa/ai-editor — a tag `vX.Y.Z` corresponde exatamente ao AppImage `X.Y.Z`,
   e o script de empacotamento (`packaging/`) faz parte do código-fonte.
 - **Binários de terceiros**: os links abaixo apontam para o código-fonte correspondente. Se algum link deixar de
   funcionar, abra uma issue no repositório que fornecemos uma cópia do código-fonte correspondente por no mínimo
@@ -72,7 +72,7 @@ fontconfig/freetype/harfbuzz, zlib, D-Bus/systemd/udev. O **ExifTool** usa o `pe
 A família **xcb-util** (libxcb-cursor, -icccm, -image, -keysyms, -render-util, -util; MIT) **vai** no AppImage: o
 plugin xcb do Qt ≥ 6.5 exige a libxcb-cursor0, que falta em muitas instalações.
 
-## Modelos de IA embutidos (`usr/share/ai-editor/modelos/`)
+## Modelos de IA embutidos (`usr/share/smartplayer/modelos/`)
 O AppImage não baixa nada ao rodar: os modelos usados vêm dentro dele, conferidos por SHA-256 no build.
 | Modelo | Uso | Licença | Origem |
 |---|---|---|---|

@@ -3,14 +3,14 @@ edição pelo texto (achar onde uma frase é dita).
 
 Tudo roda na máquina do usuário (nada vai para a nuvem):
   - motor: `whisper-cli` do whisper.cpp (MIT), localizado por `binarios` (sob demanda em
-    ~/.local/share/ai-editor/bin). Se faltar, `python -m ai_editor.fala --instalar-whisper` compila o release
+    ~/.local/share/smartplayer/bin). Se faltar, `python -m smartplayer.fala --instalar-whisper` compila o release
     fixado (WHISPER_VERSAO) a partir do código-fonte, conferindo o SHA-256 do tarball (precisa de g++ e make;
     cmake do sistema ou, se não houver, o pacote pip `cmake` via `uvx`).
   - modelos: ggml multilíngues do repositório oficial ggerganov/whisper.cpp no Hugging Face (MIT). No AppImage o
     'small' (padrão quando disponível) vem embutido e nada é baixado; do código-fonte, baixados no primeiro uso para
-    ~/.local/share/ai-editor/modelos/whisper/ com SHA-256 conferido, arquivo .parcial e renomeio atômico.
+    ~/.local/share/smartplayer/modelos/whisper/ com SHA-256 conferido, arquivo .parcial e renomeio atômico.
   - motor no AppImage: whisper-cli portátil embutido (compilar_whisper_portatil, usado pelo build).
-  - cache das transcrições: ~/.cache/ai-editor/transcricoes/<hash do arquivo + parâmetros>.json.
+  - cache das transcrições: ~/.cache/smartplayer/transcricoes/<hash do arquivo + parâmetros>.json.
 
 Sem Qt (usado pelo servidor MCP). Edições que mudam o vídeo (gravar/embutir legenda) usam o mecanismo de versões
 de `core` (`_editar_quadros`, `_rodar_versao`): cada uma cria uma versão vNNN do documento.
@@ -145,7 +145,7 @@ def _baixar(url: str, final: Path, sha256: str, tamanho: int | None = None, prog
     h = hashlib.sha256()
     lido = 0
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "ai-editor"})
+        req = urllib.request.Request(url, headers={"User-Agent": "smartplayer"})
         with os.fdopen(fd, "wb") as out, urllib.request.urlopen(req, timeout=60) as resp:
             total = int(resp.headers.get("Content-Length") or 0) or tamanho or 0
             ultimo = 0.0
@@ -190,7 +190,7 @@ def _msg_disco_cheio(pasta: Path, precisa: int | None = None) -> str:
 
 @contextlib.contextmanager
 def _trava(nome: str):
-    """Trava exclusiva entre processos (fcntl.flock) em ~/.cache/ai-editor/<nome>.lock; espera a vez."""
+    """Trava exclusiva entre processos (fcntl.flock) em ~/.cache/smartplayer/<nome>.lock; espera a vez."""
     core.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     with open(core.CACHE_DIR / f"{nome}.lock", "a") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
@@ -284,8 +284,8 @@ def whisper_cli() -> str:
         "o motor de transcrição (whisper-cli, do whisper.cpp) não está instalado. Para compilar localmente o "
         f"whisper.cpp {WHISPER_VERSAO} (~1–2 min, ~3 MB; precisa de g++ e make, que o Ubuntu tem com "
         "`sudo apt install build-essential`), rode no terminal:\n"
-        f"  {shlex.quote(sys.executable)} -m ai_editor.fala --instalar-whisper\n"
-        f"O binário vai para {binarios.BIN_SOB_DEMANDA}/whisper-cli. Alternativa: apontar AI_EDITOR_WHISPER_CLI "
+        f"  {shlex.quote(sys.executable)} -m smartplayer.fala --instalar-whisper\n"
+        f"O binário vai para {binarios.BIN_SOB_DEMANDA}/whisper-cli. Alternativa: apontar SMARTPLAYER_WHISPER_CLI "
         "para um whisper-cli já existente.")
 
 
@@ -318,7 +318,7 @@ def _versao_motor_de(caminho: str, mtime_ns: int) -> str:
 
 def _versao_motor(exe: str | None = None) -> str:
     """Versão REAL do whisper-cli em uso (ex. '1.9.5-dev'), não a fixada no código: entra na chave do cache
-    (um whisper-cli trocado por AI_EDITOR_WHISPER_CLI ou recompilado não reaproveita transcrições antigas)."""
+    (um whisper-cli trocado por SMARTPLAYER_WHISPER_CLI ou recompilado não reaproveita transcrições antigas)."""
     exe = exe or binarios.localizar("whisper-cli")
     if not exe:
         return "?"
@@ -394,11 +394,11 @@ def _construir(tar: Path, trab: Path, opcoes: list[str], jobs: int | None, log, 
 def compilar_whisper(progresso=None, jobs: int | None = None, log=print) -> Path:
     """Baixa o código-fonte do whisper.cpp WHISPER_VERSAO (SHA-256 conferido), compila só o whisper-cli
     (estático, sem OpenMP/SDL/curl; otimizado para este processador) e instala em BIN_SOB_DEMANDA.
-    Sem sudo. Pasta de trabalho própria (mkdtemp) em ~/.cache/ai-editor-build/ (apagada no fim, mesmo com erro).
+    Sem sudo. Pasta de trabalho própria (mkdtemp) em ~/.cache/smartplayer-build/ (apagada no fim, mesmo com erro).
     Duas instalações ao mesmo tempo: a segunda espera a primeira (trava) e reaproveita o resultado.
     (O AppImage já traz um whisper-cli portátil, feito por `compilar_whisper_portatil`.)"""
     _ferramentas_build()
-    raiz = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "ai-editor-build"
+    raiz = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "smartplayer-build"
     raiz.mkdir(parents=True, exist_ok=True)
     destino = binarios.BIN_SOB_DEMANDA / "whisper-cli"
     marcador = binarios.BIN_SOB_DEMANDA / "whisper-cli.versao"
@@ -452,7 +452,7 @@ def compilar_whisper_portatil(destino: Path | str, tarball: Path | str | None = 
     RPATH $ORIGIN. `tarball`: código-fonte já baixado (o build_appimage.sh usa o próprio cache); é conferido com
     WHISPER_TARBALL_SHA256 de qualquer forma. Usado por packaging/build_appimage.sh, não pelo app."""
     destino = Path(destino)
-    raiz = Path(os.environ.get("AI_EDITOR_BUILD_DIR", Path.home() / ".cache" / "ai-editor-build"))
+    raiz = Path(os.environ.get("SMARTPLAYER_BUILD_DIR", Path.home() / ".cache" / "smartplayer-build"))
     raiz.mkdir(parents=True, exist_ok=True)
     trab = Path(tempfile.mkdtemp(prefix="whisper.cpp-portatil-", dir=raiz))
     try:
@@ -714,11 +714,11 @@ def _ajustar_silencios(segs: list[dict], silencios: list[tuple[float, float]], d
             s["fim"] = s["palavras"][-1]["fim"]
 
 
-_PREFIXO_TMP = "ai-editor-fala-"
+_PREFIXO_TMP = "smartplayer-fala-"
 
 
 def _limpar_orfaos_tmp(idade_s: float = 3600) -> None:
-    """Apaga pastas temporárias de transcrições (ai-editor-fala-<pid>-*) com mais de 1 h cujo processo já
+    """Apaga pastas temporárias de transcrições (smartplayer-fala-<pid>-*) com mais de 1 h cujo processo já
     morreu (MCP morto no meio de uma transcrição não passa pelo `finally` do TemporaryDirectory)."""
     agora = time.time()
     for d in Path(tempfile.gettempdir()).glob(f"{_PREFIXO_TMP}*"):
@@ -752,7 +752,7 @@ def transcrever(arquivo: Path | str, idioma: str = "auto", modelo: str | None = 
 
     Devolve {segmentos: [{inicio, fim, texto, palavras: [{inicio, fim, texto, p}]}], texto, idioma,
     modelo, duracao_audio, segundos_processamento, fator_tempo_real, cache, modelo_baixado (se baixou agora)}.
-    O resultado fica em cache (~/.cache/ai-editor/transcricoes) pela identidade do conteúdo + parâmetros.
+    O resultado fica em cache (~/.cache/smartplayer/transcricoes) pela identidade do conteúdo + parâmetros.
     """
     arquivo = Path(arquivo).expanduser().resolve()
     if not arquivo.is_file():
@@ -1337,7 +1337,7 @@ def gravar_legenda(doc: Documento, legenda: str | Path | None = None, idioma: st
     'black@0.6'), fonte (DejaVu Sans), negrito.
     O estilo é escrito num .ass na pasta de versões (legenda_vNNN.estilo.ass) com PlayRes = tamanho do vídeo."""
     if not core._tem_opcao_filtro("subtitles", "filename"):
-        raise FalaIndisponivel("este ffmpeg não tem o filtro `subtitles` (libass); veja `ai-editor --diagnostico`")
+        raise FalaIndisponivel("este ffmpeg não tem o filtro `subtitles` (libass); veja `smartplayer --diagnostico`")
     arq, tr = _legenda_do_documento(doc, legenda, idioma, modelo, faixa, max_caracteres, max_linhas, progresso)
     eh_ass = arq.suffix.lower() in (".ass", ".ssa")
     estilo = {"tamanho": tamanho, "cor": cor, "contorno": contorno, "cor_contorno": cor_contorno,
@@ -1587,7 +1587,7 @@ def buscar_fala(transcricao: dict, texto: str, limiar: float = 0.75, margem_s: f
 # ---------------------------------------------------------------- linha de comando
 def main(argv: list[str] | None = None) -> int:
     import argparse
-    ap = argparse.ArgumentParser(prog="python -m ai_editor.fala", description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(prog="python -m smartplayer.fala", description=__doc__.split("\n")[0])
     ap.add_argument("--instalar-whisper", action="store_true", help=f"compila o whisper.cpp {WHISPER_VERSAO}")
     ap.add_argument("--compilar-portatil", metavar="PASTA",
                     help="compila o whisper-cli portátil (para o AppImage) e copia para PASTA")

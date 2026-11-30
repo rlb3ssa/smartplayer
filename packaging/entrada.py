@@ -1,5 +1,5 @@
-"""Script de entrada do PyInstaller (o executável `ai-editor` do AppImage)."""
-from ai_editor.cli import main
+"""Script de entrada do PyInstaller (o executável `smartplayer` do AppImage)."""
+from smartplayer.cli import main
 
 if __name__ == "__main__":
     main()

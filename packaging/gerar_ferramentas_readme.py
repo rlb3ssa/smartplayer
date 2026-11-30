@@ -56,7 +56,7 @@ def _resumo(doc: str | None, limite: int = 220) -> str:
 
 def _ferramentas() -> list[tuple[str, str, str]]:
     sys.path.insert(0, str(RAIZ / "src"))
-    from ai_editor import mcp_server
+    from smartplayer import mcp_server
 
     lista = asyncio.run(mcp_server.mcp.list_tools())
     inverso = {n: c for c, nomes in CATEGORIAS.items() for n in nomes}
@@ -65,7 +65,7 @@ def _ferramentas() -> list[tuple[str, str, str]]:
         fn = getattr(mcp_server, t.name, None)
         modulo = ""
         for nome_mod in POR_MODULO:
-            mod = sys.modules.get(f"ai_editor.{nome_mod}")
+            mod = sys.modules.get(f"smartplayer.{nome_mod}")
             if mod is not None and hasattr(mod, t.name):
                 modulo = nome_mod
         cat = inverso.get(t.name) or POR_MODULO.get(modulo) or "Outros"

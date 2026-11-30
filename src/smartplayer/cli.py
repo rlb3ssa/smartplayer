@@ -1,13 +1,13 @@
-"""Ponto de entrada único do AI Editor (comando `ai-editor` e executável do AppImage).
+"""Ponto de entrada único do SmartPlayer (comando `smartplayer` e executável do AppImage).
 
-    ai-editor [arquivo]                abre a janela (ou encaminha o arquivo para a janela já aberta)
-    ai-editor -- -arquivo.mp4          `--` encerra as opções (arquivos cujo nome começa com "-")
-    ai-editor --mcp                    servidor MCP (stdio) — é o que o Claude executa
-    ai-editor --diagnostico            ferramentas externas encontradas e o que falta
-    ai-editor --instalar [--sem-mime] [--sem-claude]
+    smartplayer [arquivo]                abre a janela (ou encaminha o arquivo para a janela já aberta)
+    smartplayer -- -arquivo.mp4          `--` encerra as opções (arquivos cujo nome começa com "-")
+    smartplayer --mcp                    servidor MCP (stdio) — é o que o Claude executa
+    smartplayer --diagnostico            ferramentas externas encontradas e o que falta
+    smartplayer --instalar [--sem-mime] [--sem-claude]
                                        atalho, menu, tipos MIME e registro do MCP no Claude
-    ai-editor --desinstalar            desfaz o --instalar
-    ai-editor --versao                 mostra a versão
+    smartplayer --desinstalar            desfaz o --instalar
+    smartplayer --versao                 mostra a versão
 
 Despacha sem importar Qt antes da hora: --mcp, --diagnostico e --instalar não carregam a interface.
 """
@@ -23,7 +23,7 @@ def versao() -> str:
     """Versão instalada (metadados do pacote; no AppImage, copiados pelo PyInstaller)."""
     try:
         from importlib.metadata import version
-        return version("ai-editor")
+        return version("smartplayer")
     except Exception:  # noqa: BLE001
         return "desconhecida"
 
@@ -43,9 +43,9 @@ def _limpar_ambiente_empacotado() -> None:
 def main() -> None:
     _limpar_ambiente_empacotado()
     args = sys.argv[1:]
-    # Compatibilidade: o servidor MCP abre a janela com `<python> -m ai_editor.app`; empacotado,
+    # Compatibilidade: o servidor MCP abre a janela com `<python> -m smartplayer.app`; empacotado,
     # sys.executable é este mesmo executável, então essas duas palavras chegam aqui como argumentos.
-    if args[:2] == ["-m", "ai_editor.app"]:
+    if args[:2] == ["-m", "smartplayer.app"]:
         args = args[2:]
         sys.argv = [sys.argv[0], *args]
         appimage = os.environ.get("APPIMAGE")
@@ -71,7 +71,7 @@ def main() -> None:
         mcp_main()
         return
     if "--versao" in args or "--version" in args:
-        print(f"AI Editor {versao()}")
+        print(f"SmartPlayer {versao()}")
         return
     if "--ajuda" in args or "--help" in args or "-h" in args:
         print(AJUDA)

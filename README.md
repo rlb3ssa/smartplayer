@@ -1,4 +1,4 @@
-# AI Editor
+# SmartPlayer
 
 **Um player de vídeo que edita para você.** Abra um vídeo, marque pontos na régua e peça em português — "corta entre
 as marcas amarelas", "tira o barulho da rua", "deixa vertical para o Reels", "bipa os palavrões", "separa a voz da
@@ -7,9 +7,9 @@ música" — e a IA (Claude ou outro assistente compatível com [MCP](https://mo
 
 > Projeto em desenvolvimento. O roadmap e as decisões estão em [`plano.md`](plano.md).
 
-## Por que usar o AI Editor (e não outro editor livre)?
+## Por que usar o SmartPlayer (e não outro editor livre)?
 Kdenlive, Shotcut, OpenShot e DaVinci são **editores para quem sabe editar**: linha do tempo, keyframes, nós de cor.
-O AI Editor é para quem **sabe o que quer**:
+O SmartPlayer é para quem **sabe o que quer**:
 
 - **Você pede, a IA faz.** Sem procurar menus nem aprender editor: quem nunca editou consegue fazer edição de verdade.
 - **Substitui os sites de edição.** Cortar, comprimir para o WhatsApp, tirar o fundo, separar a voz, legendar,
@@ -26,7 +26,7 @@ O AI Editor é para quem **sabe o que quer**:
 - **Livre (GPL-3.0).** Qualquer pessoa pode usar, auditar, melhorar e redistribuir.
 
 **Onde ele não é a melhor escolha:** montagens criativas com muitas trilhas, títulos animados e controle manual fino
-— para isso, Kdenlive e DaVinci continuam melhores. O AI Editor depende de um assistente de IA com MCP (Claude Code,
+— para isso, Kdenlive e DaVinci continuam melhores. O SmartPlayer depende de um assistente de IA com MCP (Claude Code,
 Claude Desktop...); sem ele, é um bom player com exportação. Por enquanto, só Linux.
 
 ## O que faz
@@ -41,7 +41,7 @@ Claude Desktop...); sem ele, é um bom player com exportação. Por enquanto, s�
 - Tudo o que a IA pode fazer está listado em [Ferramentas MCP](#ferramentas-mcp-para-assistentes-de-ia).
 
 ## Privacidade
-Tudo roda localmente. O AI Editor **não envia seus vídeos para lugar nenhum** e não tem telemetria.
+Tudo roda localmente. O SmartPlayer **não envia seus vídeos para lugar nenhum** e não tem telemetria.
 Quando você usa a IA, ela recebe apenas o que as ferramentas devolvem (textos, números e, quando você pede para
 ela "ver" o vídeo, alguns quadros em imagem). As IAs locais (legendas, redução de ruído, separação de voz e
 instrumentos, recorte e remoção de objetos) já vêm com os modelos dentro do AppImage: funcionam offline desde o
@@ -54,39 +54,39 @@ Demucs v4 (separar voz e instrumentos), SAM 2.1 e LaMa (objetos) sobre o ONNX Ru
 totalmente offline. Precisa de um Linux x86-64 com glibc 2.39 ou mais nova (Ubuntu 24.04, Fedora 40, Debian 13...) e
 do `perl` do sistema (para o ExifTool).
 
-1. Baixe `AI_Editor-X.Y.Z-x86_64.AppImage` na página de [Releases](https://github.com/rlb3ssa/ai-editor/releases)
+1. Baixe `SmartPlayer-X.Y.Z-x86_64.AppImage` na página de [Releases](https://github.com/rlb3ssa/ai-editor/releases)
    (confira com o `SHA256SUMS.txt`) e guarde num lugar fixo, por exemplo `~/Applications/`.
 2. Dê permissão e instale a integração com o sistema e com o Claude:
    ```bash
-   chmod +x AI_Editor-*-x86_64.AppImage
-   ./AI_Editor-*-x86_64.AppImage --instalar
+   chmod +x SmartPlayer-*-x86_64.AppImage
+   ./SmartPlayer-*-x86_64.AppImage --instalar
    ```
-   O `--instalar` cria o atalho `~/.local/bin/ai-editor`, o item no menu de aplicativos, associa os tipos de
-   vídeo/áudio ao AI Editor (`--sem-mime` para não associar) e registra o servidor MCP no **Claude Code**
-   (`claude mcp add --scope user ai-editor`) e no **Claude Desktop**, se estiverem instalados (`--sem-claude` para pular).
+   O `--instalar` cria o atalho `~/.local/bin/smartplayer`, o item no menu de aplicativos, associa os tipos de
+   vídeo/áudio ao SmartPlayer (`--sem-mime` para não associar) e registra o servidor MCP no **Claude Code**
+   (`claude mcp add --scope user smartplayer`) e no **Claude Desktop**, se estiverem instalados (`--sem-claude` para pular).
    Tudo fica no seu diretório pessoal, sem `sudo`; antes de alterar um arquivo de configuração é guardada uma cópia do
-   original (`*.ai-editor.bak`, apagada pelo `--desinstalar`). O menu e o MCP apontam para o atalho
-   `~/.local/bin/ai-editor`: se mudar o AppImage de lugar ou de versão, rode `--instalar` de novo pelo arquivo novo.
+   original (`*.smartplayer.bak`, apagada pelo `--desinstalar`). O menu e o MCP apontam para o atalho
+   `~/.local/bin/smartplayer`: se mudar o AppImage de lugar ou de versão, rode `--instalar` de novo pelo arquivo novo.
 3. No Claude Code, rode `/mcp` (ou abra uma sessão nova); no Claude Desktop, reinicie o aplicativo.
 
 Outros comandos:
 ```bash
-ai-editor video.mp4            # abre a janela (nome começando com "-": ai-editor -- -video.mp4)
-ai-editor --diagnostico        # ferramentas encontradas (no AppImage, todas vêm do pacote)
-ai-editor --desinstalar        # desfaz o --instalar (restaura associações e registros anteriores)
-ai-editor --versao
+smartplayer video.mp4            # abre a janela (nome começando com "-": smartplayer -- -video.mp4)
+smartplayer --diagnostico        # ferramentas encontradas (no AppImage, todas vêm do pacote)
+smartplayer --desinstalar        # desfaz o --instalar (restaura associações e registros anteriores)
+smartplayer --versao
 ```
 **Atualizar:** o AppImage traz a informação de atualização (zsync); use o
 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) ou simplesmente troque o arquivo
 (e rode `--instalar` pelo arquivo novo, para o atalho apontar para ele).
-**Claude Desktop:** além do `--instalar`, há o bundle `ai-editor-X.Y.Z.mcpb` na Release. Ele não leva o programa:
-executa `~/.local/bin/ai-editor` (criado pelo `--instalar`), o AppImage indicado em `AI_EDITOR_APPIMAGE` ou o mais
+**Claude Desktop:** além do `--instalar`, há o bundle `smartplayer-X.Y.Z.mcpb` na Release. Ele não leva o programa:
+executa `~/.local/bin/smartplayer` (criado pelo `--instalar`), o AppImage indicado em `SMARTPLAYER_APPIMAGE` ou o mais
 recente de `~/Applications/`.
 Licenças e código-fonte dos componentes embutidos: `LICENCAS_TERCEIROS.md` e `COMPONENTES.txt` na Release.
 
 ### Gerar o AppImage
 ```bash
-packaging/build_appimage.sh     # → dist/ (AppImage, .zsync, .mcpb); downloads em ~/.cache/ai-editor-build
+packaging/build_appimage.sh     # → dist/ (AppImage, .zsync, .mcpb); downloads em ~/.cache/smartplayer-build
 ```
 Requer Ubuntu 24.04 com `uv`, `libmpv2`, `mediainfo`, `perl`, `patchelf` (ou `uvx`), `build-essential` e `cmake` (ou
 `uvx`; compilam o whisper.cpp portátil) e ~12 GB livres (os modelos, ~1,5 GB, ficam em cache). Releases: `./deploy.sh X.Y.Z`
@@ -99,12 +99,12 @@ cria a tag (`--push` envia) e o GitHub Actions publica.
 
 ```bash
 uv sync
-uv run ai-editor video.mp4          # abre a janela
-uv run ai-editor --diagnostico      # mostra as ferramentas encontradas
-claude mcp add ai-editor -- "$(pwd)/.venv/bin/ai-editor-mcp"   # conecta ao Claude Code
+uv run smartplayer video.mp4          # abre a janela
+uv run smartplayer --diagnostico      # mostra as ferramentas encontradas
+claude mcp add smartplayer -- "$(pwd)/.venv/bin/smartplayer-mcp"   # conecta ao Claude Code
 ```
 
-No código-fonte, `uv run ai-editor --instalar` registra a versão de desenvolvimento (`ai-editor-dev`).
+No código-fonte, `uv run smartplayer --instalar` registra a versão de desenvolvimento (`smartplayer-dev`).
 Do código-fonte as IAs são opcionais: `uv sync --extra ia` instala o ONNX Runtime; os modelos, o `deep-filter` e o
 `whisper-cli` (compilado na máquina) são obtidos no primeiro uso, com versão e SHA-256 fixados.
 
@@ -297,13 +297,13 @@ Esta seção é para a IA que controla o editor (e para quem quer saber exatamen
 ## Licença
 **GPL-3.0-or-later** — veja [`LICENSE`](LICENSE).
 
-Em termos simples: qualquer pessoa pode usar, estudar, modificar e redistribuir o AI Editor, inclusive para fins
+Em termos simples: qualquer pessoa pode usar, estudar, modificar e redistribuir o SmartPlayer, inclusive para fins
 comerciais, desde que versões distribuídas continuem livres sob a mesma licença e com o código-fonte disponível.
-A GPL foi escolhida porque o AI Editor distribui componentes que já são GPL (ffmpeg com x264/x265, libmpv), e porque
+A GPL foi escolhida porque o SmartPlayer distribui componentes que já são GPL (ffmpeg com x264/x265, libmpv), e porque
 garante que melhorias feitas por outros voltem para a comunidade.
 
 ### Sem garantia
-O AI Editor é oferecido **"como está", sem garantia de qualquer tipo**, e os autores não se responsabilizam por danos
+O SmartPlayer é oferecido **"como está", sem garantia de qualquer tipo**, e os autores não se responsabilizam por danos
 decorrentes do uso (seções 15 e 16 da GPL-3.0). Faça cópia dos arquivos importantes antes de editar.
 
 ### Uso responsável
@@ -311,8 +311,8 @@ decorrentes do uso (seções 15 e 16 da GPL-3.0). Faça cópia dos arquivos impo
 - As "pistas de origem" nos metadados são **heurísticas automáticas** (regras sobre o nome do arquivo e os metadados),
   não uma perícia; podem errar para mais ou para menos.
 - Alguns formatos de vídeo/áudio (como H.264, H.265 e AAC) podem estar sujeitos a patentes em certos países.
-  O AI Editor usa as implementações livres do projeto FFmpeg; verifique a legislação aplicável ao seu uso.
-- "Claude" é marca da Anthropic. O AI Editor é um projeto independente, sem vínculo com a Anthropic, e pode ser usado com
+  O SmartPlayer usa as implementações livres do projeto FFmpeg; verifique a legislação aplicável ao seu uso.
+- "Claude" é marca da Anthropic. O SmartPlayer é um projeto independente, sem vínculo com a Anthropic, e pode ser usado com
   qualquer cliente compatível com MCP.
 
 Copyright (C) 2026 Richardson Bessa e colaboradores.

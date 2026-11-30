@@ -2,7 +2,7 @@
 
 Usa o executável `deep-filter` oficial (Rust/tract, estático/musl, com o modelo DeepFilterNet3 embutido):
 não precisa de PyTorch, nem de onnxruntime, nem de GPU. Baixado no primeiro uso (~36 MB, versão e SHA-256
-fixos) para ~/.local/share/ai-editor/bin/deep-filter; o binário funciona igual no AppImage.
+fixos) para ~/.local/share/smartplayer/bin/deep-filter; o binário funciona igual no AppImage.
 
 Como o áudio passa por ele:
   - a faixa (ou só o trecho pedido, com 2 s de folga antes para a rede "aquecer") é extraída em 48 kHz
@@ -15,7 +15,7 @@ Como o áudio passa por ele:
   - a saída é PCM 16 bits 48 kHz (o formato que o deep-filter grava), que o core volta para a taxa
     original da faixa e encaixa na linha do tempo.
 
-Uso direto: `python -m ai_editor.deepfilter --instalar` (só baixa) ou `--status`.
+Uso direto: `python -m smartplayer.deepfilter --instalar` (só baixa) ou `--status`.
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def executavel(baixar: bool = True, progresso=None) -> str:
     if not baixar:
         raise DeepFilterIndisponivel(
             f"o DeepFilterNet não está instalado. Ele é baixado sozinho no primeiro uso ({TAMANHO >> 20} MB), "
-            f"ou rode: {shlex.quote(sys.executable)} -m ai_editor.deepfilter --instalar")
+            f"ou rode: {shlex.quote(sys.executable)} -m smartplayer.deepfilter --instalar")
     from . import fala  # downloads com trava entre processos e parcial atômico
     final = binarios.BIN_SOB_DEMANDA / "deep-filter"
     with fala._trava("deep-filter"):
@@ -178,7 +178,7 @@ def processar(entrada: Path, faixa: int, inicio: float, fim: float | None, canai
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
-    ap = argparse.ArgumentParser(prog="python -m ai_editor.deepfilter", description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(prog="python -m smartplayer.deepfilter", description=__doc__.split("\n")[0])
     ap.add_argument("--instalar", action="store_true", help=f"baixa o deep-filter {VERSAO} (~36 MB)")
     ap.add_argument("--status", action="store_true")
     args = ap.parse_args(argv)

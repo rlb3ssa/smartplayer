@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release local do AI Editor: confere, sobe a versão, cria a tag. O GitHub Actions (release.yml) faz o resto
+# Release local do SmartPlayer: confere, sobe a versão, cria a tag. O GitHub Actions (release.yml) faz o resto
 # quando a tag chega ao GitHub (build do AppImage + .mcpb e publicação na Release).
 #
 #   ./deploy.sh 0.2.0 --dry-run    # só confere e mostra o que faria (não altera nada: nem .venv, nem __pycache__)
@@ -93,7 +93,7 @@ echo "Passos:"
 fazer sed -i "s/^version = \"$ATUAL\"/version = \"$VERSAO\"/" pyproject.toml
 fazer uv lock
 fazer git commit -am "Versão $VERSAO"
-fazer git tag -a "$TAG" -m "AI Editor $VERSAO"
+fazer git tag -a "$TAG" -m "SmartPlayer $VERSAO"
 
 echo
 if [ $PUSH = 1 ]; then

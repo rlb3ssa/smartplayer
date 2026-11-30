@@ -1,7 +1,7 @@
-"""`ai-editor --instalar` / `--desinstalar`: integra o AI Editor ao sistema e ao Claude.
+"""`smartplayer --instalar` / `--desinstalar`: integra o SmartPlayer ao sistema e ao Claude.
 
 O que o --instalar faz (tudo no diretório do usuário, sem sudo):
-  - atalho `~/.local/bin/ai-editor` → AppImage (só quando roda de um AppImage); quando existe, é ele que vai
+  - atalho `~/.local/bin/smartplayer` → AppImage (só quando roda de um AppImage); quando existe, é ele que vai
     para o menu e para o registro do MCP (trocar/atualizar o AppImage não quebra nada);
   - `~/.local/share/applications/<nome>.desktop` + ícone SVG (menu de aplicativos, "Abrir com");
   - tipos MIME de vídeo/áudio em `~/.config/mimeapps.list` ([Default Applications]) — opcional (--sem-mime);
@@ -10,17 +10,17 @@ O que o --instalar faz (tudo no diretório do usuário, sem sudo):
     — opcional (--sem-claude).
 
 Segurança:
-  - manifesto `~/.local/share/ai-editor/instalacao.json` gravado ANTES de cada alteração, com o valor anterior;
+  - manifesto `~/.local/share/smartplayer/instalacao.json` gravado ANTES de cada alteração, com o valor anterior;
     uma instalação interrompida (erro, Ctrl+C) pode ser desfeita com --desinstalar ou refeita com --instalar;
   - o valor anterior registrado na primeira vez nunca é sobrescrito; se o manifesto se perdeu e o valor atual já é
     nosso, o anterior é procurado no backup;
-  - backup `<arquivo>.ai-editor.bak` do conteúdo ORIGINAL (só é criado se não existir; removido no --desinstalar);
+  - backup `<arquivo>.smartplayer.bak` do conteúdo ORIGINAL (só é criado se não existir; removido no --desinstalar);
   - gravação atômica (arquivo temporário com as mesmas permissões + fsync + rename); configurações que são links
     simbólicos (dotfiles) são gravadas no arquivo de destino, preservando o link;
   - o --desinstalar só desfaz o que ainda é nosso (se o usuário trocou depois, fica como ele deixou).
 
 Só biblioteca padrão (não importa Qt). Respeita o modo dev (`core.NOME`): rodando do código-fonte, o nome é
-`ai-editor-dev` e o manifesto é `instalacao-dev.json`.
+`smartplayer-dev` e o manifesto é `instalacao-dev.json`.
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ from pathlib import Path
 
 from .core import DEV, NOME, TITULO
 
-# Tipos que o AI Editor abre bem (lista explícita; nada de curingas no mimeapps.list).
+# Tipos que o SmartPlayer abre bem (lista explícita; nada de curingas no mimeapps.list).
 TIPOS_MIME = [
     "video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo", "video/mpeg",
     "video/ogg", "video/3gpp", "video/3gpp2", "video/x-flv", "video/mp2t", "video/x-ms-wmv",
@@ -46,8 +46,8 @@ TIPOS_MIME = [
     "audio/x-opus+ogg", "audio/x-ms-wma", "audio/x-aiff",
 ]
 SECAO = "Default Applications"
-SUFIXO_BAK = ".ai-editor.bak"
-MARCA_DESKTOP = "X-AI-Editor-Instalador=1"
+SUFIXO_BAK = ".smartplayer.bak"
+MARCA_DESKTOP = "X-SmartPlayer-Instalador=1"
 
 
 class FalhaPasso(RuntimeError):
@@ -68,7 +68,7 @@ def _dados() -> Path:
 
 
 def _manifesto() -> Path:
-    return _dados() / "ai-editor" / ("instalacao-dev.json" if DEV else "instalacao.json")
+    return _dados() / "smartplayer" / ("instalacao-dev.json" if DEV else "instalacao.json")
 
 
 def _desktop() -> Path:
@@ -97,7 +97,7 @@ def _mimeapps() -> Path:
 
 
 def _icone_fonte() -> Path:
-    return Path(__file__).resolve().parent / "recursos" / "ai-editor.svg"
+    return Path(__file__).resolve().parent / "recursos" / "smartplayer.svg"
 
 
 def _real(caminho: Path) -> Path:
@@ -114,27 +114,27 @@ def _comando_claude() -> str | None:
 
 
 def executavel() -> Path:
-    """Executável a registrar: o AppImage, o binário empacotado, ou o script `ai-editor` do ambiente."""
+    """Executável a registrar: o AppImage, o binário empacotado, ou o script `smartplayer` do ambiente."""
     if os.environ.get("APPIMAGE"):
         return Path(os.environ["APPIMAGE"]).resolve()
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve()
     arg0 = Path(sys.argv[0])
-    if arg0.name in ("ai-editor", "ai-editor-dev") and arg0.exists():
+    if arg0.name in ("smartplayer", "smartplayer-dev") and arg0.exists():
         return arg0.absolute()
-    # Rodando com `python -m ai_editor.cli`: o script fica ao lado do python do .venv (sem resolver o link).
-    candidato = Path(sys.executable).parent / "ai-editor"
+    # Rodando com `python -m smartplayer.cli`: o script fica ao lado do python do .venv (sem resolver o link).
+    candidato = Path(sys.executable).parent / "smartplayer"
     if candidato.exists():
         return candidato.absolute()
-    achado = shutil.which("ai-editor")
+    achado = shutil.which("smartplayer")
     if achado:
         return Path(achado).absolute()
-    raise RuntimeError("não achei o executável do AI Editor para registrar")
+    raise RuntimeError("não achei o executável do SmartPlayer para registrar")
 
 
 # ---------------------------------------------------------------- arquivos
 def _backup(caminho: Path, man: dict) -> None:
-    """Guarda o conteúdo ORIGINAL (primeira vez) em `<arquivo>.ai-editor.bak`, ao lado do arquivo real."""
+    """Guarda o conteúdo ORIGINAL (primeira vez) em `<arquivo>.smartplayer.bak`, ao lado do arquivo real."""
     real = _real(caminho)
     if not real.exists():
         return
@@ -151,7 +151,7 @@ def _gravar(caminho: Path, texto: str, modo_novo: int = 0o644) -> None:
     real = _real(caminho)
     real.parent.mkdir(parents=True, exist_ok=True)
     modo = (real.stat().st_mode & 0o7777) if real.exists() else modo_novo
-    fd, tmp = tempfile.mkstemp(prefix=f".{real.name}.", suffix=".ai-editor.tmp", dir=real.parent)  # nasce 0600
+    fd, tmp = tempfile.mkstemp(prefix=f".{real.name}.", suffix=".smartplayer.tmp", dir=real.parent)  # nasce 0600
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(texto)
@@ -371,7 +371,7 @@ def _eh_nossa(entrada, comando: str) -> bool:
 
 
 def _passo_atalho(exe: Path, man: dict, log: list[str]) -> Path:
-    """Atalho ~/.local/bin/ai-editor → AppImage. Devolve o comando estável a registrar."""
+    """Atalho ~/.local/bin/smartplayer → AppImage. Devolve o comando estável a registrar."""
     atalho = _atalho()
     if atalho.exists() and not atalho.is_symlink():
         log.append(f"  ! {atalho} já existe e não é um atalho; não mexi (registro o caminho do AppImage)")
@@ -380,7 +380,7 @@ def _passo_atalho(exe: Path, man: dict, log: list[str]) -> Path:
         man["atalho"] = {"caminho": str(atalho), "anterior": os.readlink(atalho) if atalho.is_symlink() else None}
         _salvar_manifesto(man)
     atalho.parent.mkdir(parents=True, exist_ok=True)
-    tmp = atalho.with_name(f".{atalho.name}.ai-editor.tmp")
+    tmp = atalho.with_name(f".{atalho.name}.smartplayer.tmp")
     if tmp.is_symlink() or tmp.exists():
         tmp.unlink()
     tmp.symlink_to(exe)

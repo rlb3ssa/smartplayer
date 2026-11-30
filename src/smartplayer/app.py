@@ -1,4 +1,4 @@
-"""Janela do AI Editor: vídeo (libmpv) + régua em ms + uma onda por faixa de áudio."""
+"""Janela do SmartPlayer: vídeo (libmpv) + régua em ms + uma onda por faixa de áudio."""
 from __future__ import annotations
 
 import bisect
@@ -60,7 +60,7 @@ DESTAQUE = "#4fa3ff"
 
 # Estilo de ícones: "ph" (Phosphor) ou "mdi6" (Material Design). Os nomes no código são os do MDI;
 # para Phosphor eles são traduzidos pela tabela abaixo.
-ESTILO_ICONES = os.environ.get("AI_EDITOR_ICONES", "ph")
+ESTILO_ICONES = os.environ.get("SMARTPLAYER_ICONES", "ph")
 _PHOSPHOR = {
     "folder-open-outline": "folder-open",
     "skip-previous": "skip-back-fill",
@@ -1477,10 +1477,10 @@ class Janela(QMainWindow):
             pass
         self.servidor.close()
         QLocalServer.removeServer(str(SOCKET_PATH))
-        os.environ["AI_EDITOR_RETOMAR"] = json.dumps(estado)
+        os.environ["SMARTPLAYER_RETOMAR"] = json.dumps(estado)
         sys.stdout.flush()
         sys.stderr.flush()
-        os.execv(sys.executable, [sys.executable, "-m", "ai_editor.app"])
+        os.execv(sys.executable, [sys.executable, "-m", "smartplayer.app"])
 
     def retomar(self, e: dict):
         if e.get("max"):
@@ -1604,7 +1604,7 @@ def main():
     _tema(app)
     j = Janela()
     j.show()
-    retomada = os.environ.pop("AI_EDITOR_RETOMAR", None)
+    retomada = os.environ.pop("SMARTPLAYER_RETOMAR", None)
     if retomada:
         QTimer.singleShot(0, lambda: j.retomar(json.loads(retomada)))
     elif args:

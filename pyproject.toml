@@ -1,5 +1,5 @@
 [project]
-name = "ai-editor"
+name = "smartplayer"
 version = "0.1.0"
 description = "Player e editor de vídeo/áudio leve para Linux, controlado por IA via MCP"
 license = "GPL-3.0-or-later"
@@ -18,8 +18,8 @@ dependencies = [
 ]
 
 [project.scripts]
-ai-editor = "ai_editor.cli:main"
-ai-editor-mcp = "ai_editor.mcp_server:main"
+smartplayer = "smartplayer.cli:main"
+smartplayer-mcp = "smartplayer.mcp_server:main"
 
 [project.optional-dependencies]
 ia = [

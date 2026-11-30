@@ -1,4 +1,4 @@
-# AI Editor — plano e especificação
+# SmartPlayer — plano e especificação
 
 > Documento vivo. Aqui fica o spec do projeto: o que é, como funciona, o que já existe e o que vem a seguir.
 
@@ -15,7 +15,7 @@ Princípios:
 - **Distribuível**: um único AppImage, sem exigir Python, ffmpeg ou bibliotecas instaladas.
 - **Open source**: GPL-3.0.
 
-## 2. Estado atual (v0 — importado de `~/claude-player`, renomeado para `ai_editor`)
+## 2. Estado atual (v0 — importado de `~/claude-player`, renomeado para `smartplayer`)
 
 ### 2.1 Arquitetura
 
@@ -83,7 +83,7 @@ Montagem e análise (Fase 5; `core.py` seção "montagem"):
 
 Fala e legendas (Fase 6; `fala.py`; transcrição 100% local com whisper.cpp; modelo baixado no 1º uso com aviso do tamanho):
 - `transcrever(idioma, modelo=base|tiny|small|base-q5_1|small-q5_1, faixa, inicio, fim, palavras, arquivo)`: texto +
-  segmentos com tempo (e palavras com tempo, se pedido). Cache por conteúdo + parâmetros em `~/.cache/ai-editor/transcricoes`.
+  segmentos com tempo (e palavras com tempo, se pedido). Cache por conteúdo + parâmetros em `~/.cache/smartplayer/transcricoes`.
 - `gerar_legenda(formato=srt|vtt|ambos, idioma, modelo, faixa, destino, max_caracteres, max_linhas, arquivo)`: ARQUIVO NOVO
   `video.pt.srt` ao lado do original (nunca sobrescreve: `video.pt.2.srt`).
 - `gravar_legenda(legenda?, estilo: tamanho, cor, contorno, cor_contorno, posicao=base|topo|centro, margem, caixa, cor_caixa,
@@ -204,10 +204,10 @@ Convenção: **editar** cria versões temporárias do mesmo arquivo (o original 
 **exportar** cria um arquivo novo ao lado do original e não mexe em nada.
 
 ### Fase 1 — Base (Linux)
-- [x] Renomear pacote/comandos para `ai-editor` / `ai-editor-mcp`.
-- [x] Modo dev: instância separada (`ai-editor-dev`) com recarga automática ao salvar código.
+- [x] Renomear pacote/comandos para `smartplayer` / `smartplayer-mcp`.
+- [x] Modo dev: instância separada (`smartplayer-dev`) com recarga automática ao salvar código.
 - [x] Trocar o embutimento por `wid` pela **render API do libmpv** num `QOpenGLWidget` (X11 + Wayland, mouse nativo do Qt). VAAPI com interop confirmado em X11.
-- [x] Localizar binários: variável `AI_EDITOR_<NOME>` → pacote → sob demanda → sistema (`binarios.py`), com `ai-editor --diagnostico` e ferramenta MCP `diagnostico`.
+- [x] Localizar binários: variável `SMARTPLAYER_<NOME>` → pacote → sob demanda → sistema (`binarios.py`), com `smartplayer --diagnostico` e ferramenta MCP `diagnostico`.
 - [x] Lixeira própria no padrão freedesktop (`lixeira.py`), sem depender do `gio`.
 - [x] Modal de metadados (botão ⓘ / Ctrl+I) com copiar tudo; C2PA via c2patool.
 - [x] Marcas N na régua (m1, m2…) com trechos coloridos visíveis para o Claude.
@@ -220,7 +220,7 @@ Convenção: **editar** cria versões temporárias do mesmo arquivo (o original 
 - [x] Predefinições: WhatsApp (720p, CRF 26 com teto VBV para caber em 16 MB quando o bitrate necessário ≥ 400 kbps),
   YouTube, Instagram/Reels (1080x1920; horizontal → fundo desfocado por padrão, ou `recorte`/`barras`), GIF
   (palettegen/paletteuse, 480 px, 12,5 fps = atraso exato de 8 cs), MP3/M4A/Opus/OGG/WAV/FLAC, WebM, "menor tamanho"
-  (H.265 CRF 28), "até X MB" (`alvo_mb`: 2 passes no vídeo, logs em `~/.cache/ai-editor/2passes-*` apagados ao fim;
+  (H.265 CRF 28), "até X MB" (`alvo_mb`: 2 passes no vídeo, logs em `~/.cache/smartplayer/2passes-*` apagados ao fim;
   CBR no áudio com taxa padrão do LAME).
 - [x] Exportar só um trecho ou vários trechos emendados (corte exato, mesmo esquema de `_cmd_preciso`).
 - [x] Exportar com transparência (WebM VP9 `yuva420p` / ProRes 4444 `yuva444p10le`). Testado com fonte com alfa 40%:
@@ -292,7 +292,7 @@ de 50 ms do `astats` (`niveis_audio`, p10 = piso; fala = p80 das janelas acima d
   filtro aprender o perfil (`asendcmd` → `sn start/stop`) e corta de volta (`atrim`); `nf` = ruído medido + 18 dB
   (calibrado: com o nf default −50 o afftdn quase não reduz, nem com perfil). Sem pausas, estima pelo p10.
   Intensidade = `nr` (leve 10, media 20, forte 32 dB). `anlmdn` como alternativa (força 1/10/158). `rnnoise`:
-  ponto de extensão (`arnndn`, 48 kHz) que usa o primeiro `~/.local/share/ai-editor/modelos/rnnoise/*.rnnn`; sem
+  ponto de extensão (`arnndn`, 48 kHz) que usa o primeiro `~/.local/share/smartplayer/modelos/rnnoise/*.rnnn`; sem
   modelo, erro claro (nada é baixado). Trecho opcional por `enable=between(t,…)`.
   Testes: tom + ruído rosa −48 dB com pausa → pausa −48,1 → **−68,1 dB** (−20 dB, tom intacto −21,1); video_720p
   (senoide 440 Hz + rosa contínuo, sem pausas): ruído fora de 440 Hz −40,6 → −48,0 (leve) / −50,5 (media) /
@@ -317,7 +317,7 @@ de 50 ms do `astats` (`niveis_audio`, p10 = piso; fala = p80 das janelas acima d
   `faixa_audio(acao='extrair')` — sem ferramenta nova.
 - [x] DeepFilterNet (redução de ruído com IA): `reduzir_ruido(metodo='deepfilternet')` (`deepfilter.py`). Executável
   oficial `deep-filter` 0.5.6 x86_64 musl (estático, modelo DeepFilterNet3 embutido, MIT OR Apache-2.0), 36 MB,
-  baixado no 1º uso com SHA-256 fixo para `~/.local/share/ai-editor/bin` (funciona igual no AppImage). Sem PyTorch e
+  baixado no 1º uso com SHA-256 fixo para `~/.local/share/smartplayer/bin` (funciona igual no AppImage). Sem PyTorch e
   sem onnxruntime. Áudio extraído em 48 kHz float32, processado em blocos de 5 min com 2 s de folga antes / 1 s
   depois (memória limitada), `-D` (atraso exato da STFT + lookahead) e miolo de cada bloco recortado por amostra;
   trecho (inicio/fim) trocado por concat (fora dele, o original). Intensidade = limite de atenuação (leve 12 dB,
@@ -407,7 +407,7 @@ Pedido: quase qualquer edição de áudio pedindo à IA, só com o ffmpeg (nada 
 não escolhidas copiados — md5 iguais em todos os testes), aceitam `faixa` e (quase todas) `inicio`/`fim`.
 Sincronia: a latência de cada cadeia é MEDIDA (clique; envelope de ruído para pitch/fase aleatória) e compensada;
 start_time e duração da faixa mantidos. Testado em ffmpeg 6.1 (sistema) e 8.1 (o do AppImage); filtro que falta → erro
-claro citando `AI_EDITOR_FFMPEG`/`--diagnostico`.
+claro citando `SMARTPLAYER_FFMPEG`/`--diagnostico`.
 - [x] `equalizar`: 13 presets + graves/médios/agudos + bandas livres (biquads, latência 0; limitador se algum ganho > 0).
   Atraso medido: voz −1 amostra, graves +8 dB 1 amostra; trecho 3–7 s −38 (deslocamento normal do AAC).
 - [x] `efeito_voz`: eco, reverb/banheiro/caverna/estádio (IR sintética + `afir`, latência 0, cauda dentro da duração),
@@ -551,12 +551,12 @@ Só com o ffmpeg. Código em `core.py`, seção "montagem (Fase 5)"; ferramentas
     muxer segment (testado em `pct 100%d %s/`).
 
 ### Fase 6 — Legendas e fala (IA local)
-Módulo `src/ai_editor/fala.py` (sem Qt); ferramentas MCP na seção "fala (Fase 6)" do `mcp_server.py`.
+Módulo `src/smartplayer/fala.py` (sem Qt); ferramentas MCP na seção "fala (Fase 6)" do `mcp_server.py`.
 - [x] Transcrição local com **whisper.cpp v1.9.5** (`whisper-cli`, MIT), compilado do código-fonte uma vez
-  (`python -m ai_editor.fala --instalar-whisper`: tarball da tag com SHA-256 fixado, cmake do sistema ou `uvx cmake`, só o
-  alvo `whisper-cli`, estático, sem OpenMP/SDL/curl, `-j4`; ~80 s, binário de 3,2 MB em `~/.local/share/ai-editor/bin`).
+  (`python -m smartplayer.fala --instalar-whisper`: tarball da tag com SHA-256 fixado, cmake do sistema ou `uvx cmake`, só o
+  alvo `whisper-cli`, estático, sem OpenMP/SDL/curl, `-j4`; ~80 s, binário de 3,2 MB em `~/.local/share/smartplayer/bin`).
   Modelos ggml multilíngues (tiny/base/small + base/small q5_1) do HF `ggerganov/whisper.cpp`, revisão fixada, SHA-256
-  conferido, `.parcial` + `os.replace`, em `~/.local/share/ai-editor/modelos/whisper/`. Padrão `base`.
+  conferido, `.parcial` + `os.replace`, em `~/.local/share/smartplayer/modelos/whisper/`. Padrão `base`.
   - Áudio extraído com ffmpeg para WAV 16 kHz mono (faixa escolhida, `-ss/-t` se houver trecho), com
     `aresample=async=1:first_pts=0`: áudio que começa depois do contêiner ganha silêncio no início (tempos = do arquivo).
   - Tempos: o whisper sozinho arredonda os segmentos para janelas de ~4 s (medido: 0–4, 4–8...). Usamos o alinhamento
@@ -599,7 +599,7 @@ Módulo `src/ai_editor/fala.py` (sem Qt); ferramentas MCP na seção "fala (Fase
     o erro mostra o fim do stderr); `inicio` < 0 vira 0 (antes saíam tempos negativos); duração do WAV pelo cabeçalho;
     idioma da legenda reconhecido em `video.pt-BR.srt` e `video.pt.2.srt`; disco cheio tem mensagem própria.
   - Processos: ffmpeg da transcrição com `PR_SET_PDEATHSIG` (antes ficava órfão se o processo morresse); um whisper-cli
-    por vez (`flock` em `~/.cache/ai-editor/whisper.lock`); pastas `/tmp/ai-editor-fala-<pid>-*` com mais de 1 h de
+    por vez (`flock` em `~/.cache/smartplayer/whisper.lock`); pastas `/tmp/smartplayer-fala-<pid>-*` com mais de 1 h de
     processo morto são apagadas. Compilação: trava, pasta `mkdtemp` própria, `.parcial` único e limpeza em erro;
     `uvx --from cmake==4.4.4`. `modelo_pronto` confere o SHA-256 uma vez e grava `.ggml-*.bin.ok` (tamanho+mtime).
 - Limitações: testado só com fala sintética (piper, voz pt_BR faber) e a amostra jfk.wav (inglês); sem diarização
@@ -614,7 +614,7 @@ conferência) → confirma/`ajustar_mascara` → `remover_objeto` / `fundo_objet
 
 - [x] Ambiente de IA opcional, carregado sob demanda: `onnxruntime` no extra `[ia]` do pyproject (`uv sync --extra ia`;
   numpy já é dependência). Sem ele, o resto do editor funciona e as ferramentas dão erro com a dica de instalação
-  (testado bloqueando o import). Modelos baixados no primeiro uso para `~/.local/share/ai-editor/modelos/<nome>/`, de
+  (testado bloqueando o import). Modelos baixados no primeiro uso para `~/.local/share/smartplayer/modelos/<nome>/`, de
   URLs do Hugging Face com **commit fixo**, tamanho e **SHA-256 fixos no código**, `.parcial` + `os.replace`; só
   arquivos `.onnx`/`.onnx_data` (dados), com `ORIGEM.txt` (repo, revisão, licença, hashes). Download do SAM tiny
   (156 MB) ~55 s, LaMa (93 MB) ~21 s. Bytes limitados ao tamanho esperado, trava por modelo (downloads simultâneos
@@ -622,7 +622,7 @@ conferência) → confirma/`ajustar_mascara` → `remover_objeto` / `fundo_objet
 - [x] Inferência com **ONNX Runtime** em CPU (`intra_op_num_threads=4`, sessões em cache no processo, soltas após 5 min
   ociosas ou 20 s com pouca memória). Antes de abrir um modelo confere `MemAvailable` (< 2,5 GB → solta sessões e espera
   de 60 em 60 s, até 20 min); durante a inferência pausa abaixo de 1,2 GB e retoma em 1,6 GB. Uma tarefa de IA por vez,
-  também entre processos (flock em `~/.cache/ai-editor/ia.lock`); tarefa cancelada na fila para na hora (0,1 s).
+  também entre processos (flock em `~/.cache/smartplayer/ia.lock`); tarefa cancelada na fila para na hora (0,1 s).
   OpenVINO não foi tentado.
 - [x] `segmentar_objeto`: SAM 2.1 **tiny** (ou `small`) do `onnx-community` — só o modelo de imagem (codificador
   1024x1024 + decodificador de prompts). **Decisão:** a propagação por memória do SAM 2 não está nesse export (os exports
@@ -630,7 +630,7 @@ conferência) → confirma/`ajustar_mascara` → `remover_objeto` / `fundo_objet
   vem da máscara do vizinho (caixa ampliada 12% + ponto interno), e das 3 máscaras do SAM fica a de maior IoU previsto +
   IoU com a anterior; quadros com prompt do usuário usam os pontos dele. Para trás: blocos de 30 quadros com `-ss`,
   percorridos ao contrário, logits em `np.memmap`. Vídeo lido em fluxo (pipe do ffmpeg, já em 1024x1024).
-  Máscara = vídeo FFV1 cinza + .json em `~/.cache/ai-editor/mascaras/<hash do original>/` (fora de `.versoes/`, que o
+  Máscara = vídeo FFV1 cinza + .json em `~/.cache/smartplayer/mascaras/<hash do original>/` (fora de `.versoes/`, que o
   `desfazer` da última versão apaga; limpas após 7 dias sem uso). Teste (círculo sintético se movendo sobre o testsrc2,
   prompt de 1 ponto no meio do trecho, 30 quadros, 15 para trás + 15 para a frente): **IoU com o gabarito 0,974–0,991**
   (média 0,986) em todos os quadros, alinhamento de quadro exato; **2–4 s/quadro** (máquina carregada, load ~13),
@@ -682,11 +682,11 @@ conferência) → confirma/`ajustar_mascara` → `remover_objeto` / `fundo_objet
   aviso se quadros/taxa baterem.
 
 ### Fase 8 — Distribuição
-- [x] Ponto de entrada único `ai-editor` (`cli.py`): `[arquivo]` abre a janela, `--mcp`, `--diagnostico`,
+- [x] Ponto de entrada único `smartplayer` (`cli.py`): `[arquivo]` abre a janela, `--mcp`, `--diagnostico`,
   `--instalar [--sem-mime] [--sem-claude]`, `--desinstalar`, `--versao`. Só importa Qt quando abre a janela.
 - [x] AppImage com Python embutido (PyInstaller one-dir), Qt (só módulos usados; plugins de teclado virtual/PDF/GTK3/eglfs
   podados por `packaging/podar.py`), libmpv + dependências, ffmpeg/ffprobe, mediainfo, exiftool, c2patool.
-  `packaging/build_appimage.sh` (cache em `~/.cache/ai-editor-build`, saída em `dist/`). Build local: ~2,5 min,
+  `packaging/build_appimage.sh` (cache em `~/.cache/smartplayer-build`, saída em `dist/`). Build local: ~2,5 min,
   pico de RAM ok (disponível nunca abaixo de 4,1 GB).
   - **Tamanho: 233 MB** (zstd 19, blocos de 1 MiB). `COMP=xz` ≈ 213 MB (abre mais devagar).
     `FFMPEG_ORIGEM=sistema` (ffmpeg 6.1 do Ubuntu, reaproveitando as libav* da libmpv): **164 MB**, com todos os recursos
@@ -705,34 +705,34 @@ conferência) → confirma/`ajustar_mascara` → `remover_objeto` / `fundo_objet
     A família xcb-util (libxcb-cursor0 etc.) vai no pacote: o plugin xcb do Qt ≥ 6.5 não abre sem ela.
   - exiftool: código Perl em `usr/lib/exiftool` + wrapper que usa o `perl` do sistema.
   - Testado: `--versao` (0,6 s), `--diagnostico` (tudo `[pacote]`), janela com vídeo (VAAPI ativo, ícones e ondas ok),
-    `estado`/`capturar`/`sair` pelo socket `ai-editor`, `--mcp` (initialize, 21 ferramentas, `metadados` com
+    `estado`/`capturar`/`sair` pelo socket `smartplayer`, `--mcp` (initialize, 21 ferramentas, `metadados` com
     ffprobe/mediainfo/exiftool/c2pa do pacote, `abrir` abre a janela e ela sobrevive ao fim do MCP).
-  - Empacotado, o MCP abre a janela com `sys.executable -m ai_editor.app`; o `cli.py` reconhece isso e, dentro de
+  - Empacotado, o MCP abre a janela com `sys.executable -m smartplayer.app`; o `cli.py` reconhece isso e, dentro de
     AppImage, reexecuta pelo `$APPIMAGE` (a janela ganha a própria montagem e não morre quando o MCP termina).
-- [x] `ai-editor --instalar` (`instalador.py`, só stdlib): atalho `~/.local/bin/ai-editor` (AppImage), `.desktop` + ícone SVG,
+- [x] `smartplayer --instalar` (`instalador.py`, só stdlib): atalho `~/.local/bin/smartplayer` (AppImage), `.desktop` + ícone SVG,
   tipos MIME de vídeo/áudio em `~/.config/mimeapps.list` (lista explícita; `--sem-mime`), MCP no Claude Code
   (`claude mcp add --scope user`, ou `~/.claude.json` se não houver o comando; pula se não houver Claude Code) e no
   Claude Desktop (`~/.config/Claude/claude_desktop_config.json`, se a pasta existir). Respeita o modo dev
-  (`ai-editor-dev`, `instalacao-dev.json`).
-  - Transacional (revisão de 2026-11-10): o manifesto `~/.local/share/ai-editor/instalacao.json` é gravado **antes**
+  (`smartplayer-dev`, `instalacao-dev.json`).
+  - Transacional (revisão de 2026-11-10): o manifesto `~/.local/share/smartplayer/instalacao.json` é gravado **antes**
     de cada alteração, já com o valor anterior; falha no meio (permissão, timeout do `claude`, Ctrl+C) deixa o
     manifesto coerente e o comando sai com código ≠ 0. Reinstalar com o manifesto perdido não perde o original: se o
-    valor atual já é nosso, o anterior vem do backup `*.ai-editor.bak`, que guarda só o **primeiro** original
+    valor atual já é nosso, o anterior vem do backup `*.smartplayer.bak`, que guarda só o **primeiro** original
     (nunca é sobrescrito) e é apagado no `--desinstalar` bem-sucedido. Manifesto ilegível → renomeado para
     `.corrompido-<data>`, com aviso.
   - Arquivos de configuração que são links simbólicos (dotfiles) são gravados no destino real (o link continua link);
     gravação atômica com `mkstemp` no mesmo diretório, mesmas permissões do original (0600 continua 0600), `fsync`.
   - `claude mcp remove` + `add`: se o `add` falha, o registro anterior volta com `add-json`. Procura o `claude` no PATH e
     em `~/.claude/local/claude`; sem ele, edita `~/.claude.json` e avisa para fechar as sessões do Claude Code.
-  - Com AppImage, o `.desktop` (`Exec`/`TryExec`) e o MCP usam o atalho estável `~/.local/bin/ai-editor` (trocar o
+  - Com AppImage, o `.desktop` (`Exec`/`TryExec`) e o MCP usam o atalho estável `~/.local/bin/smartplayer` (trocar o
     AppImage de lugar/versão = refazer só o link). `Exec` escapado conforme a especificação Desktop Entry.
   - Testado em HOMEs falsos com um `claude` simulado: dotfiles por link, falha no meio + manifesto perdido,
     falha do `mcp add`, manifesto corrompido, seção `[Default Applications]` criada por nós, caminho com espaço/`$`.
 - [x] `--desinstalar` simétrico (restaura MIME/registros anteriores, só onde ninguém mudou depois; o que não deu certo
   fica no manifesto para a próxima tentativa; remove a seção `[Default Applications]` vazia criada por nós; volta o
-  arquivo byte a byte quando o resultado equivale ao original). `ai-editor -- -arquivo.mp4` abre nomes que começam com `-`.
+  arquivo byte a byte quando o resultado equivale ao original). `smartplayer -- -arquivo.mp4` abre nomes que começam com `-`.
 - [x] Bundle `.mcpb` (MCPB 0.3, tipo `binary`, validado contra o schema oficial): lançador que executa
-  `$AI_EDITOR_APPIMAGE`, `~/.local/bin/ai-editor` ou o AppImage mais recente de `~/Applications` com `--mcp` (nunca
+  `$SMARTPLAYER_APPIMAGE`, `~/.local/bin/smartplayer` ou o AppImage mais recente de `~/Applications` com `--mcp` (nunca
   ~/Downloads nem o PATH). `packaging/mcpb/empacotar_mcpb.py`
   lê a versão e a lista de ferramentas do próprio servidor.
 - [x] GitHub Actions: `release.yml` (tag `v*` → build, testes do AppImage, SHA256SUMS, Release com AppImage, .zsync,
@@ -743,11 +743,11 @@ conferência) → confirma/`ajustar_mascara` → `remover_objeto` / `fundo_objet
 - [x] `deploy.sh X.Y.Z [--dry-run] [--push]`: confere main limpa, sintaxe, sobe a versão, commit + tag; push só com `--push`.
   `--dry-run` não altera nada (sem `uv`, sintaxe conferida com `compile()` em memória, sem `__pycache__`). Aceita só
   `X.Y.Z` e pré-lançamentos PEP 440 normalizados (`X.Y.ZaN/bN/rcN`), comparados na ordem PEP 440 (`1.0.0rc1 < 1.0.0`).
-- [x] Atualização via zsync: informação `gh-releases-zsync|rlb3ssa|ai-editor|latest|AI_Editor-*x86_64.AppImage.zsync`
+- [x] Atualização via zsync: informação `gh-releases-zsync|rlb3ssa|smartplayer|latest|SmartPlayer-*x86_64.AppImage.zsync`
   embutida e `.zsync` gerado (zsyncmake extraído do .deb do Ubuntu quando não instalado).
 - [x] Conformidade GPL: `packaging/LICENCAS_TERCEIROS.md` (licenças, links de fonte, oferta escrita) e `COMPONENTES.txt`
   gerado no build (versões exatas, pacote Debian de origem e link Launchpad de cada `.so`), ambos em
-  `usr/share/doc/ai-editor/` dentro do AppImage, junto com os textos das licenças: `licencas-comuns/` (GPL/LGPL/
+  `usr/share/doc/smartplayer/` dentro do AppImage, junto com os textos das licenças: `licencas-comuns/` (GPL/LGPL/
   Apache/BSD/MPL/Artistic), `python/<pacote>/` (dist-info; PySide6/shiboken6 com a LGPL-3), `ubuntu/<pacote>/copyright`
   de cada pacote do Ubuntu e `ffmpeg/BIBLIOTECAS.tsv` (repositório + commit de cada biblioteca da receita BtbN).
   Releases devem sair do CI: na máquina local alguns pacotes são
@@ -755,31 +755,31 @@ conferência) → confirma/`ajustar_mascara` → `remover_objeto` / `fundo_objet
 - [x] AppImage autossuficiente para as IAs (2026-11-10):
   - **ONNX Runtime 1.31.1** (+ flatbuffers, protobuf, packaging; numpy já ia) embutido: o build faz
     `uv sync --frozen --extra ia` (versões e hashes do `uv.lock`) e o PyInstaller recolhe o `onnxruntime`
-    (`--hidden-import` + hook do pyinstaller-hooks-contrib). Licenças em `usr/share/doc/ai-editor/python/<pacote>/`
+    (`--hidden-import` + hook do pyinstaller-hooks-contrib). Licenças em `usr/share/doc/smartplayer/python/<pacote>/`
     (inclui `ThirdPartyNotices.txt`). No AppImage a dica `uv sync --extra ia` nunca aparece (`objetos._dica_ia`).
     `--diagnostico` ganhou a seção "módulos Python (IA)" que importa de verdade o onnxruntime (`[pacote]`).
   - **whisper-cli portátil** (whisper.cpp v1.9.5, tarball SHA-256 também no `packaging/SHA256SUMS`) compilado pelo
-    build (`python -m ai_editor.fala --compilar-portatil`): `GGML_NATIVE=OFF`, `GGML_BACKEND_DL=ON`,
+    build (`python -m smartplayer.fala --compilar-portatil`): `GGML_NATIVE=OFF`, `GGML_BACKEND_DL=ON`,
     `GGML_CPU_ALL_VARIANTS=ON`, `BUILD_SHARED_LIBS=ON`, RPATH `$ORIGIN`; em `usr/lib/whisper/` (link `usr/bin/whisper-cli`,
     origem `[pacote]`): executável + libwhisper/libggml/libggml-base + 14 variantes `libggml-cpu-*.so` (x64, sse42,
     sandybridge, ivybridge, piledriver, haswell, skylakex, cannonlake, cascadelake, icelake, cooperlake, zen4, alderlake,
     sapphirerapids), ~20 MB descomprimido. Depende só de libc/libm/libstdc++/libgcc_s (o build confere NEEDED, RPATH e
     `ldd`). Nesta máquina carrega a variante haswell: transcrição de 16 s em 3,2 s (nativo: 2,7 s). Compilação ~6,5 min
     com `-j4` (pico de RAM ok), em cache em `$BUILD/whisper-portatil-<chave>`. Licença MIT em
-    `usr/share/doc/ai-editor/whisper.cpp/`. `_rodar_whisper` roda com `cwd` = pasta do executável (a ggml também
+    `usr/share/doc/smartplayer/whisper.cpp/`. `_rodar_whisper` roda com `cwd` = pasta do executável (a ggml também
     procura variantes na pasta atual).
   - CI (`release.yml`): `build-essential cmake binutils` no apt; os testes exigem `whisper-cli` e `onnxruntime` com
     `[pacote]` no `--diagnostico`, a licença do whisper.cpp e as variantes da CPU.
   - **Nada é baixado ao rodar o AppImage** (pedido do usuário, 2026-11-10; tamanho aceito ~1,5–2 GB):
     `deep-filter` 0.5.6 (binário musl oficial, SHA-256 do `deepfilter.py` repetido no `SHA256SUMS`, licenças MIT/Apache
-    da tag) em `usr/bin` (`[pacote]`); modelos em `usr/share/ai-editor/modelos/<nome>/` com a mesma estrutura de
-    `~/.local/share/ai-editor/modelos`: Whisper **small** (488 MB), SAM 2.1 tiny (156 MB), LaMa (93 MB) e os modelos
+    da tag) em `usr/bin` (`[pacote]`); modelos em `usr/share/smartplayer/modelos/<nome>/` com a mesma estrutura de
+    `~/.local/share/smartplayer/modelos`: Whisper **small** (488 MB), SAM 2.1 tiny (156 MB), LaMa (93 MB) e os modelos
     `"embutir": True` do `separar.MODELOS` (htdemucs_ft voz/bateria/baixo/outros 4×166 MB, htdemucs 166 MB,
     htdemucs_6s 136 MB) — 1,7 GB. `packaging/modelos.py` baixa com o próprio código do app (XDG_DATA_HOME = cache do
-    build, `~/.cache/ai-editor-build/modelos-cache`; no CI, `actions/cache` com chave nos hashes fixados) e confere o
+    build, `~/.cache/smartplayer-build/modelos-cache`; no CI, `actions/cache` com chave nos hashes fixados) e confere o
     SHA-256 completo de novo ao copiar. Busca: `binarios.pastas_modelos()`/`caminho_modelo()` olham o pacote primeiro
     (somente leitura; `modelo_embutido` → só confere o tamanho) e depois a pasta do usuário; `downloads_permitidos()`
-    é False empacotado (`AI_EDITOR_PERMITIR_DOWNLOADS=1` reabilita para testes): pedir um modelo que não veio dá erro
+    é False empacotado (`SMARTPLAYER_PERMITIR_DOWNLOADS=1` reabilita para testes): pedir um modelo que não veio dá erro
     claro em vez de baixar. Fala: `fala.modelo_padrao()` = 'small' se disponível, senão 'base' (`modelo=None`/'padrao').
     `--diagnostico` lista os modelos embutidos com tamanho.
   - **Tamanhos**: antes 244,5 MB → com ONNX Runtime + whisper-cli portátil 260,9 MB (+16,4) → com deep-filter e os
@@ -881,20 +881,20 @@ erro claro em português.
 
 ## 4. Fluxo de desenvolvimento
 
-- **Modo dev** = rodando do código-fonte (`uv run ai-editor`). Detectado automaticamente (não empacotado);
-  forçar com `AI_EDITOR_DEV=0/1`. Usa nome/socket próprios (`ai-editor-dev`, `$XDG_RUNTIME_DIR/ai-editor-dev/`),
-  então convive com a versão instalada (`ai-editor`).
+- **Modo dev** = rodando do código-fonte (`uv run smartplayer`). Detectado automaticamente (não empacotado);
+  forçar com `SMARTPLAYER_DEV=0/1`. Usa nome/socket próprios (`smartplayer-dev`, `$XDG_RUNTIME_DIR/smartplayer-dev/`),
+  então convive com a versão instalada (`smartplayer`).
 - **Recarga automática**: ao salvar um `.py` da janela, ela se reinicia mantendo arquivo, posição, pausa,
   marcas, zoom do vídeo e geometria. Se o arquivo tiver erro de sintaxe, a recarga é cancelada e o
   erro aparece na barra de status. Mudanças só em `mcp_server.py` exigem `/mcp` → reconectar.
-- **MCP dev**: registrado como `ai-editor-dev` (`claude mcp add --scope user ai-editor-dev -- <repo>/.venv/bin/ai-editor-mcp`).
-- **Player padrão** durante o desenvolvimento: `~/.local/share/applications/ai-editor-dev.desktop`.
+- **MCP dev**: registrado como `smartplayer-dev` (`claude mcp add --scope user smartplayer-dev -- <repo>/.venv/bin/smartplayer-mcp`).
+- **Player padrão** durante o desenvolvimento: `~/.local/share/applications/smartplayer-dev.desktop`.
 - **AppImage** só para testar o empacotamento e nas releases (`make appimage`); é um arquivo único, atualizar = trocar o arquivo.
 - **Git**: trabalho na `dev`; conjunto estável → merge na `main` + tag → GitHub Actions publica o AppImage.
 
 ## 5. Inventário de ferramentas
 
-Decidido em 2026-11-09. Registro em `src/ai_editor/binarios.py` (`REGISTRO` e `RECURSOS_FFMPEG`).
+Decidido em 2026-11-09. Registro em `src/smartplayer/binarios.py` (`REGISTRO` e `RECURSOS_FFMPEG`).
 
 ### 5.1 Embutido no pacote (offline desde o primeiro uso)
 | Ferramenta | Para quê | Licença | Tamanho aprox. |
@@ -909,14 +909,14 @@ Decidido em 2026-11-09. Registro em `src/ai_editor/binarios.py` (`REGISTRO` e `R
 | exiftool | metadados de câmera/GPS/XMP; usa o Perl do sistema (o pacote não leva Perl) | Artistic/GPL | ~21 MB |
 | c2patool | Content Credentials (procedência, "gerado por IA") | MIT/Apache-2.0 | ~20 MB |
 | filtros do ffmpeg usados: `drawtext` (libfreetype/fontconfig/harfbuzz), `vidstabdetect/transform` (vid.stab), `subtitles` (libass), `arnndn` | texto, estabilização, legendas, ruído | vid.stab GPL-2.0+, freetype FTL/GPL-2.0, libass ISC — todos compatíveis | (no ffmpeg) |
-| modelo RNNoise | `reduzir_ruido(metodo='rnnoise')` — ponto de extensão; ainda não embutido (o código usa o primeiro `~/.local/share/ai-editor/modelos/rnnoise/*.rnnn`) | BSD | < 1 MB |
+| modelo RNNoise | `reduzir_ruido(metodo='rnnoise')` — ponto de extensão; ainda não embutido (o código usa o primeiro `~/.local/share/smartplayer/modelos/rnnoise/*.rnnn`) | BSD | < 1 MB |
 | Python + PySide6 (só módulos usados), python-mpv, numpy, qtawesome, mcp | o app | LGPL/MIT/BSD | ~120 MB |
 
 Meta original: ~150–250 MB (obtido 233 MB, depois 244,5 MB). Desde 2026-11-10 tudo vai embutido, sem downloads:
 **1753 MB (1,63 GiB)** (limite: 2 GiB por arquivo na Release do GitHub).
 
 ### 5.2 Sob demanda — SÓ rodando do código-fonte (o AppImage traz tudo da 5.1 e não baixa nada)
-Destino: `~/.local/share/ai-editor/bin` e `~/.local/share/ai-editor/modelos`.
+Destino: `~/.local/share/smartplayer/bin` e `~/.local/share/smartplayer/modelos`.
 | Ferramenta | Para quê | Licença | Tamanho |
 |---|---|---|---|
 | SAM 2.1 tiny (`onnx-community/sam2.1-hiera-tiny-ONNX` @ `814a066`, fp32; `small` opcional @ `a7df49d`, 184 MB) | segmentar/rastrear objetos (Fase 7) | Apache-2.0 (pesos da Meta; o repo ONNX não declara licença própria — conversão herda a Apache-2.0) | 156 MB |
@@ -970,7 +970,7 @@ Lista completa e links de código-fonte: `packaging/LICENCAS_TERCEIROS.md` e `CO
 ## 7. Decisões
 - 2026-11-09: foco inicial só em Linux; distribuição por AppImage.
 - 2026-11-09: licença GPL-3.0.
-- 2026-11-09: nome do pacote/comando `ai-editor`; app "AI Editor".
+- 2026-11-09: nome do pacote/comando `smartplayer`; app "SmartPlayer".
 - 2026-11-09: inventário de ferramentas aprovado (seção 5).
 - 2026-11-09: IAs rodam localmente em CPU (sem LLM extra); o Claude faz o papel de "cérebro" via MCP.
 - 2026-11-10: roadmap reordenado (exportar → imagem → áudio → montagem → legendas → objetos → distribuição); `--instalar` e AppImage ficam por último.

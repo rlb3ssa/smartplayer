@@ -40,7 +40,7 @@ jobs:
           bash -n deploy.sh
           awk 'NF!=2 || length($1)!=64 {exit 1}' packaging/SHA256SUMS   # formato do SHA256SUMS
           sh -n packaging/AppRun
-          sh -n packaging/mcpb/server/ai-editor-mcp
+          sh -n packaging/mcpb/server/smartplayer-mcp
 
       - name: Testes
         run: |
@@ -53,8 +53,8 @@ jobs:
 
       - name: Linha de comando e diagnóstico
         run: |
-          uv run --frozen ai-editor --versao
-          uv run --frozen ai-editor --diagnostico || true
+          uv run --frozen smartplayer --versao
+          uv run --frozen smartplayer --diagnostico || true
 
       - name: --instalar / --desinstalar num HOME falso
         run: |
@@ -62,20 +62,20 @@ jobs:
           printf '[Default Applications]\nvideo/mp4=vlc.desktop\n' > "$h/.config/mimeapps.list"
           echo '{"mcpServers":{"outro":{"command":"x"}}}' > "$h/.claude.json"
           cp "$h/.config/mimeapps.list" "$RUNNER_TEMP/mime.orig"; cp "$h/.claude.json" "$RUNNER_TEMP/claude.orig"
-          ai="$PWD/.venv/bin/ai-editor"
-          rodar() { env -i HOME="$h" PATH=/usr/bin:/bin AI_EDITOR_DEV=0 "$ai" "$@"; }
+          ai="$PWD/.venv/bin/smartplayer"
+          rodar() { env -i HOME="$h" PATH=/usr/bin:/bin SMARTPLAYER_DEV=0 "$ai" "$@"; }
           rodar --instalar
           rodar --instalar
-          grep -q '^video/mp4=ai-editor.desktop' "$h/.config/mimeapps.list"
-          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['mcpServers']['ai-editor']['args']==['--mcp']" "$h/.claude.json"
-          test -f "$h/.local/share/applications/ai-editor.desktop"
+          grep -q '^video/mp4=smartplayer.desktop' "$h/.config/mimeapps.list"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['mcpServers']['smartplayer']['args']==['--mcp']" "$h/.claude.json"
+          test -f "$h/.local/share/applications/smartplayer.desktop"
           rodar --desinstalar
           diff "$RUNNER_TEMP/mime.orig" "$h/.config/mimeapps.list"
           python3 -c "import json,sys; assert json.load(open(sys.argv[1]))==json.load(open(sys.argv[2]))" "$RUNNER_TEMP/claude.orig" "$h/.claude.json"
-          test ! -e "$h/.local/share/applications/ai-editor.desktop"
+          test ! -e "$h/.local/share/applications/smartplayer.desktop"
 
       - name: Servidor MCP responde ao initialize
         run: |
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
-            | AI_EDITOR_DEV=0 timeout 60 uv run --frozen ai-editor --mcp > init.json
+            | SMARTPLAYER_DEV=0 timeout 60 uv run --frozen smartplayer --mcp > init.json
           grep -q '"serverInfo"' init.json

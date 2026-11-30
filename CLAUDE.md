@@ -1,4 +1,4 @@
-# AI Editor — instruções para o Claude
+# SmartPlayer — instruções para o Claude
 
 Player/editor de vídeo e áudio leve para Linux, controlado pelo Claude via MCP. Open source, **GPL-3.0**.
 O spec, o roadmap e as decisões ficam em **`plano.md`** — leia antes de começar e atualize ao concluir itens
@@ -11,40 +11,40 @@ O spec, o roadmap e as decisões ficam em **`plano.md`** — leia antes de come�
 ## Estrutura
 | Arquivo | Papel |
 |---|---|
-| `src/ai_editor/app.py` | Janela PySide6 + libmpv: vídeo, controles, régua, ondas por faixa, mix, servidor de controle por socket |
-| `src/ai_editor/core.py` | Núcleo sem Qt: caminhos/modo dev, tempos, ffmpeg, versões (`Documento`), cortes, áudio, metadados |
-| `src/ai_editor/ondas.py` | Picos de áudio com cache |
-| `src/ai_editor/binarios.py` | Localiza ferramentas externas (env → pacote → sob demanda → sistema), diagnóstico |
-| `src/ai_editor/lixeira.py` | Lixeira freedesktop (usada no `salvar`) |
-| `src/ai_editor/info.py` | Modal de metadados (glassmorphism) |
-| `src/ai_editor/exportacao.py` | Painel de exportação (mesmo vidro); roda `core.exportar` em `QThreadPool` |
-| `src/ai_editor/cliente.py` | Cliente do socket da janela |
-| `src/ai_editor/cli.py` | Ponto de entrada `ai-editor` (`--mcp`, `--diagnostico`, `--instalar`, `--desinstalar`, `--versao`; senão abre a janela) |
-| `src/ai_editor/instalador.py` | `--instalar`/`--desinstalar`: atalho, `.desktop`, MIME, registro MCP no Claude Code/Desktop, transacional com manifesto e `.ai-editor.bak` |
-| `src/ai_editor/deepfilter.py` | Redução de ruído com IA (DeepFilterNet 3): baixa o `deep-filter` fixado (SHA-256) sob demanda e processa a faixa em blocos de 48 kHz; usado por `core.reduzir_ruido(metodo='deepfilternet')` |
-| `src/ai_editor/fala.py` | Fala/legendas (Fase 6, sem Qt): whisper.cpp sob demanda, modelos com SHA-256, transcrição com cache, .srt/.vtt, gravar/embutir legenda, `buscar_fala` |
-| `src/ai_editor/mcp_server.py` | Servidor MCP (stdio); fala com a janela pelo socket |
-| `src/ai_editor/objetos.py` | Fase 7, sem Qt: IA local sob demanda (ONNX Runtime opcional, extra `ia`) — SAM 2.1 segmenta/rastreia, LaMa remove; máscaras, fundo, recorte com alfa, tarefas em segundo plano |
-| `src/ai_editor/separar.py` | Separação de áudio, sem Qt: Demucs v4 em ONNX Runtime (sem PyTorch) — voz/música, karaokê e instrumentos (até 6 fontes) em faixas novas ou arquivos; qualidades rápida/alta/máxima, limpeza de vazamento (Wiener), espectrograma (`ver_espectro`) |
-| `src/ai_editor/efeitos_audio.py` | "Canivete suíço" de áudio, sem Qt: equalizador com presets, efeitos de voz (eco, reverb por IR sintética, robô, telefone, rádio, esquilo/monstro...), tom (rubberband), dinâmica (nivelar fala, compressor, limitador, de-esser, gate, cliques, distorção), canais, sincronia de faixa, censura com bipe (whisper), loudness em LUFS, inverter, mixar faixas; latência de cada filtro MEDIDA e compensada |
-| `src/ai_editor/mcp_audio.py` | Ferramentas MCP do canivete de áudio (registradas pelo `mcp_server.py`): `equalizar`, `efeito_voz`, `mudar_tom`, `dinamica_audio`, `canais_audio`, `sincronizar_audio`, `censurar_palavras`, `normalizar_volume`, `inverter_audio`, `mixar_faixas` |
-| `src/ai_editor/arquivos.py` | "Canivete suíço" de arquivos, sem Qt: quadros em imagens, folha de contatos, capa embutida, slideshow de fotos, áudio → vídeo com visualizador, metadados/privacidade (GPS, câmera, C2PA; conferido com exiftool/c2patool), remux sem perda, reparo, legendas em arquivo, rotação sem reencodar, VMAF/SSIM/PSNR |
-| `src/ai_editor/mcp_arquivos.py` | Ferramentas MCP do canivete de arquivos: `extrair_quadros`, `folha_contatos`, `capa`, `video_de_imagens`, `audio_para_video`, `editar_metadados`, `converter_sem_perda`, `reparar_arquivo`, `rotacao_sem_perda`, `legenda_arquivo`, `comparar_qualidade` |
-| `src/ai_editor/efeitos_video.py` | "Canivete suíço" de vídeo, sem Qt: efeitos prontos (P&B, sépia, VHS, desenho, glow...), LUT (.cube/Hald), chroma key (fundo imagem/vídeo/cor/transparente .webm), PiP e tela dividida, zoom suave (`perspective`), inverter/boomerang/loop (por segmentos de quadros; longos em 2 passadas com intermediário FFV1/FLAC), câmera lenta interpolada, fade de imagem, caixa/barra de progresso/cronômetro, melhorar imagem (ruído, desentrelaçar, upscale), fps, bordas pretas, logo, perspectiva/360° |
-| `src/ai_editor/mcp_video.py` | Ferramentas MCP do canivete de vídeo: `efeito_visual`, `aplicar_lut`, `chroma_key`, `sobrepor_video`, `zoom`, `fade_video`, `desenhar`, `melhorar_video`, `mudar_fps`, `cortar_bordas_pretas`, `remover_logo`, `perspectiva`, `inverter_video`, `repetir`, `camera_lenta_suave` |
+| `src/smartplayer/app.py` | Janela PySide6 + libmpv: vídeo, controles, régua, ondas por faixa, mix, servidor de controle por socket |
+| `src/smartplayer/core.py` | Núcleo sem Qt: caminhos/modo dev, tempos, ffmpeg, versões (`Documento`), cortes, áudio, metadados |
+| `src/smartplayer/ondas.py` | Picos de áudio com cache |
+| `src/smartplayer/binarios.py` | Localiza ferramentas externas (env → pacote → sob demanda → sistema), diagnóstico |
+| `src/smartplayer/lixeira.py` | Lixeira freedesktop (usada no `salvar`) |
+| `src/smartplayer/info.py` | Modal de metadados (glassmorphism) |
+| `src/smartplayer/exportacao.py` | Painel de exportação (mesmo vidro); roda `core.exportar` em `QThreadPool` |
+| `src/smartplayer/cliente.py` | Cliente do socket da janela |
+| `src/smartplayer/cli.py` | Ponto de entrada `smartplayer` (`--mcp`, `--diagnostico`, `--instalar`, `--desinstalar`, `--versao`; senão abre a janela) |
+| `src/smartplayer/instalador.py` | `--instalar`/`--desinstalar`: atalho, `.desktop`, MIME, registro MCP no Claude Code/Desktop, transacional com manifesto e `.smartplayer.bak` |
+| `src/smartplayer/deepfilter.py` | Redução de ruído com IA (DeepFilterNet 3): baixa o `deep-filter` fixado (SHA-256) sob demanda e processa a faixa em blocos de 48 kHz; usado por `core.reduzir_ruido(metodo='deepfilternet')` |
+| `src/smartplayer/fala.py` | Fala/legendas (Fase 6, sem Qt): whisper.cpp sob demanda, modelos com SHA-256, transcrição com cache, .srt/.vtt, gravar/embutir legenda, `buscar_fala` |
+| `src/smartplayer/mcp_server.py` | Servidor MCP (stdio); fala com a janela pelo socket |
+| `src/smartplayer/objetos.py` | Fase 7, sem Qt: IA local sob demanda (ONNX Runtime opcional, extra `ia`) — SAM 2.1 segmenta/rastreia, LaMa remove; máscaras, fundo, recorte com alfa, tarefas em segundo plano |
+| `src/smartplayer/separar.py` | Separação de áudio, sem Qt: Demucs v4 em ONNX Runtime (sem PyTorch) — voz/música, karaokê e instrumentos (até 6 fontes) em faixas novas ou arquivos; qualidades rápida/alta/máxima, limpeza de vazamento (Wiener), espectrograma (`ver_espectro`) |
+| `src/smartplayer/efeitos_audio.py` | "Canivete suíço" de áudio, sem Qt: equalizador com presets, efeitos de voz (eco, reverb por IR sintética, robô, telefone, rádio, esquilo/monstro...), tom (rubberband), dinâmica (nivelar fala, compressor, limitador, de-esser, gate, cliques, distorção), canais, sincronia de faixa, censura com bipe (whisper), loudness em LUFS, inverter, mixar faixas; latência de cada filtro MEDIDA e compensada |
+| `src/smartplayer/mcp_audio.py` | Ferramentas MCP do canivete de áudio (registradas pelo `mcp_server.py`): `equalizar`, `efeito_voz`, `mudar_tom`, `dinamica_audio`, `canais_audio`, `sincronizar_audio`, `censurar_palavras`, `normalizar_volume`, `inverter_audio`, `mixar_faixas` |
+| `src/smartplayer/arquivos.py` | "Canivete suíço" de arquivos, sem Qt: quadros em imagens, folha de contatos, capa embutida, slideshow de fotos, áudio → vídeo com visualizador, metadados/privacidade (GPS, câmera, C2PA; conferido com exiftool/c2patool), remux sem perda, reparo, legendas em arquivo, rotação sem reencodar, VMAF/SSIM/PSNR |
+| `src/smartplayer/mcp_arquivos.py` | Ferramentas MCP do canivete de arquivos: `extrair_quadros`, `folha_contatos`, `capa`, `video_de_imagens`, `audio_para_video`, `editar_metadados`, `converter_sem_perda`, `reparar_arquivo`, `rotacao_sem_perda`, `legenda_arquivo`, `comparar_qualidade` |
+| `src/smartplayer/efeitos_video.py` | "Canivete suíço" de vídeo, sem Qt: efeitos prontos (P&B, sépia, VHS, desenho, glow...), LUT (.cube/Hald), chroma key (fundo imagem/vídeo/cor/transparente .webm), PiP e tela dividida, zoom suave (`perspective`), inverter/boomerang/loop (por segmentos de quadros; longos em 2 passadas com intermediário FFV1/FLAC), câmera lenta interpolada, fade de imagem, caixa/barra de progresso/cronômetro, melhorar imagem (ruído, desentrelaçar, upscale), fps, bordas pretas, logo, perspectiva/360° |
+| `src/smartplayer/mcp_video.py` | Ferramentas MCP do canivete de vídeo: `efeito_visual`, `aplicar_lut`, `chroma_key`, `sobrepor_video`, `zoom`, `fade_video`, `desenhar`, `melhorar_video`, `mudar_fps`, `cortar_bordas_pretas`, `remover_logo`, `perspectiva`, `inverter_video`, `repetir`, `camera_lenta_suave` |
 | `packaging/` | AppImage (`build_appimage.sh`, `SHA256SUMS` dos downloads fixados), bundle `.mcpb`, licenças de terceiros |
 
-Fluxo: Claude → MCP (`ai-editor-mcp`) → socket Unix JSON-lines (`{"cmd":..., ...}` → `{"ok", "dados"|"erro"}`) → janela.
+Fluxo: Claude → MCP (`smartplayer-mcp`) → socket Unix JSON-lines (`{"cmd":..., ...}` → `{"ok", "dados"|"erro"}`) → janela.
 Edições pesadas (ffmpeg) rodam no processo do MCP via `core.py`; depois o MCP manda `recarregar` para a janela.
 `core.py` não pode importar Qt (o MCP precisa ficar leve).
 
 ## Ambiente de desenvolvimento
-- Gerenciado com **uv** (Python 3.12): `uv sync`, `uv run ai-editor [arquivo]`, `uv add <pacote>`.
-- Rodando do código-fonte = **modo dev** automático: nome/socket `ai-editor-dev`
-  (`$XDG_RUNTIME_DIR/ai-editor-dev/controle.sock`), título "AI Editor (dev)". Forçar com `AI_EDITOR_DEV=0/1`.
-- MCP de desenvolvimento registrado como `ai-editor-dev` → `.venv/bin/ai-editor-mcp`.
+- Gerenciado com **uv** (Python 3.12): `uv sync`, `uv run smartplayer [arquivo]`, `uv add <pacote>`.
+- Rodando do código-fonte = **modo dev** automático: nome/socket `smartplayer-dev`
+  (`$XDG_RUNTIME_DIR/smartplayer-dev/controle.sock`), título "SmartPlayer (dev)". Forçar com `SMARTPLAYER_DEV=0/1`.
+- MCP de desenvolvimento registrado como `smartplayer-dev` → `.venv/bin/smartplayer-mcp`.
   Mudou `mcp_server.py` ou as assinaturas das ferramentas? Avise o usuário para rodar `/mcp` e reconectar.
-- O player padrão do usuário (duplo clique em mídia) é a versão dev: `~/.local/share/applications/ai-editor-dev.desktop`.
+- O player padrão do usuário (duplo clique em mídia) é a versão dev: `~/.local/share/applications/smartplayer-dev.desktop`.
 
 ### Recarga automática
 Salvar qualquer `.py` (exceto só `mcp_server.py`) reinicia a janela sozinha, mantendo arquivo, posição, pausa,
@@ -53,10 +53,10 @@ e aparece na barra de status. Erros em tempo de execução: ver o log (stderr do
 
 ### Controlar e inspecionar a janela
 ```bash
-.venv/bin/python -c "from ai_editor import cliente as c; print(c.enviar('estado'))"
+.venv/bin/python -c "from smartplayer import cliente as c; print(c.enviar('estado'))"
 ```
 Comandos úteis: `estado`, `depurar` (props do mpv; `extras=[...]`), `capturar` (print da janela via Qt, inclusive o vídeo, mesmo com a janela atrás de outras →
-`$XDG_RUNTIME_DIR/ai-editor-dev/captura.png`), `abrir`, `pausar`, `pular`,
+`$XDG_RUNTIME_DIR/smartplayer-dev/captura.png`), `abrir`, `pausar`, `pular`,
 `marcar`, `zoom_video`, `editar_tempo` (com `valor`, vai ao tempo), `exportar` (painel; `acao`=abrir/iniciar/
 cancelar/fechar/estado, `predefinicao`, `trecho`=índice no combo, `limite_mb`, `destino`), `recarregar`, `sair`.
 
@@ -65,19 +65,19 @@ cancelar/fechar/estado, `predefinicao`, `trecho`=índice no combo, `limite_mb`, 
   `binarios.caminho(nome)` (erro com dica de instalação) ou `core.FFMPEG`/`core.FFPROBE`.
 - Ferramenta nova → registrar em `binarios.REGISTRO` (e recursos do ffmpeg em `RECURSOS_FFMPEG`) e na
   seção 5 do `plano.md`, com licença compatível com GPL-3.0.
-- `ai-editor --diagnostico` (ou a ferramenta MCP `diagnostico`) mostra o que foi encontrado e o que falta, inclusive
+- `smartplayer --diagnostico` (ou a ferramenta MCP `diagnostico`) mostra o que foi encontrado e o que falta, inclusive
   os módulos Python de IA (`binarios.MODULOS_PY`: importa de verdade o `onnxruntime`; no AppImage aparece `[pacote]`).
 - AppImage = **nada é baixado ao rodar**. O `build_appimage.sh` faz `uv sync --frozen --extra ia` (ONNX Runtime e deps
-  do `uv.lock` no pacote; licenças em `usr/share/doc/ai-editor/python/`), compila o whisper-cli portátil, põe o
-  `deep-filter` em `usr/bin` e os modelos em `usr/share/ai-editor/modelos/` (`packaging/modelos.py`: whisper small,
+  do `uv.lock` no pacote; licenças em `usr/share/doc/smartplayer/python/`), compila o whisper-cli portátil, põe o
+  `deep-filter` em `usr/bin` e os modelos em `usr/share/smartplayer/modelos/` (`packaging/modelos.py`: whisper small,
   SAM 2.1 tiny, LaMa e os `"embutir": True` do `separar.MODELOS`). Modelos SEMPRE por `binarios.caminho_modelo()` /
-  `pastas_modelos()` (pacote primeiro, somente leitura; depois `~/.local/share/ai-editor/modelos`); antes de baixar,
+  `pastas_modelos()` (pacote primeiro, somente leitura; depois `~/.local/share/smartplayer/modelos`); antes de baixar,
   `binarios.downloads_permitidos()` (False empacotado → erro claro). Modelo novo que deve ir no pacote: marque-o
   (`"embutir": True`) ou inclua em `MODELOS_EMBUTIDOS` do build e confira o tamanho (< 2 GiB por arquivo na Release).
   Empacotado, a dica "uv sync --extra ia" do `objetos.py` nunca aparece (`_dica_ia`).
 
 ## Regras importantes
-- **Nunca** use `pkill -f ai-editor`/`claude-player` nem `kill` por padrão de nome: mata o servidor MCP e o
+- **Nunca** use `pkill -f smartplayer`/`claude-player` nem `kill` por padrão de nome: mata o servidor MCP e o
   próprio shell. Para fechar a janela: comando de socket `sair`.
 - **Nunca simule mouse/teclado** (XTest/xdotool) no desktop: o usuário está usando a máquina. Teste a GUI via
   socket + `capturar`; interação real de mouse, peça para o usuário testar.
@@ -157,21 +157,21 @@ cancelar/fechar/estado, `predefinicao`, `trecho`=índice no combo, `limite_mb`, 
   `.versoes/.trava` (O_EXCL, pid+thread) enquanto uma tarefa grava; `core.Documento._conferir_trava` recusa
   registrar/desfazer/descartar/salvar/proxima_saida de outros; vNNN reservado com O_EXCL e base conferida antes de
   registrar. Máscara guarda a procedência da fonte (`_assinatura_fonte`: tamanho, mtime, hash parcial, linha do tempo
-  com MD5 dos pacotes de áudio): linha do tempo diferente = erro; edição só de imagem = aceita com aviso. Máscaras ficam em `~/.cache/ai-editor/mascaras/<hash>/`, NÃO
+  com MD5 dos pacotes de áudio): linha do tempo diferente = erro; edição só de imagem = aceita com aviso. Máscaras ficam em `~/.cache/smartplayer/mascaras/<hash>/`, NÃO
   em `.versoes/` (o `desfazer` da última versão apaga a pasta toda). LaMa ONNX tem entrada fixa 512x512 (recorte em
   volta do buraco) e saída já em 0–255; ~4,5–7 s/quadro em 4 threads (os dois exports, opencv e Carve, iguais): por isso
   o padrão para câmera parada é o "fundo visto mais recentemente" + LaMa uma vez no que nunca aparece. Média temporal
   do fundo deixava fantasmas de coisas que passaram. Sem OpenCV: borrão/dilatação por somas acumuladas (`_caixa`).
   Carregar a sessão do LaMa leva ~10–30 s (otimização do grafo); as sessões ficam em cache no processo do MCP e são
   soltas após 5 min ociosas (20 s se MemAvailable < 2,5 GB). Uma IA por vez: `trava_ia` = RLock + flock em
-  `~/.cache/ai-editor/ia.lock` (entre processos), ambos canceláveis na fila; durante a inferência pausa abaixo de
+  `~/.cache/smartplayer/ia.lock` (entre processos), ambos canceláveis na fila; durante a inferência pausa abaixo de
   1,2 GB livres (`_pausa_memoria`). Modelo pronto = marcador `.ok` (tamanho, mtime, hash).
 - Fala (Fase 6, `fala.py`): no AppImage o `whisper-cli` vem PRONTO (`usr/lib/whisper/`, link em `usr/bin`; origem
-  `[pacote]`): build portátil feito pelo `build_appimage.sh` via `python -m ai_editor.fala --compilar-portatil PASTA`
+  `[pacote]`): build portátil feito pelo `build_appimage.sh` via `python -m smartplayer.fala --compilar-portatil PASTA`
   (`GGML_NATIVE=OFF` + `GGML_BACKEND_DL` + `GGML_CPU_ALL_VARIANTS`: libggml/libwhisper em .so com RPATH `$ORIGIN` e
   14 variantes `libggml-cpu-*.so`, escolhidas ao rodar pela CPU). A ggml procura as variantes na pasta do executável
   E na pasta atual: por isso `_rodar_whisper` roda com `cwd` = pasta do executável. Do código-fonte, o
-  `whisper-cli` fica em `~/.local/share/ai-editor/bin` (compilar nativo, estático: `python -m ai_editor.fala
+  `whisper-cli` fica em `~/.local/share/smartplayer/bin` (compilar nativo, estático: `python -m smartplayer.fala
   --instalar-whisper`; `--status` mostra motor/modelos). Os tempos de segmento do whisper vêm arredondados em janelas de
   ~4 s: use o DTW (`--dtw base` **com `-nfa`**; com flash attention o `t_dtw` sai −1 sem aviso). Não use `--vad` junto:
   ele remapeia só os segmentos, não os tokens/DTW. Legenda queimada: gerar `.ass` com PlayRes = vídeo e estilo no

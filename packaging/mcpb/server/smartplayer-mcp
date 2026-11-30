@@ -1,0 +1,30 @@
+#!/bin/sh
+# Lançador do servidor MCP do SmartPlayer para o Claude Desktop (bundle .mcpb).
+# O bundle não leva o programa: usa o AppImage instalado com `SmartPlayer-*.AppImage --instalar`.
+# Procura só em lugares de instalação (nunca em ~/Downloads nem no PATH), nesta ordem:
+#   1. $SMARTPLAYER_APPIMAGE (caminho explícito)
+#   2. ~/.local/bin/smartplayer (atalho criado pelo --instalar)
+#   3. ~/Applications/SmartPlayer-*.AppImage (o mais recente)
+
+rodar() {
+    if [ -n "$1" ] && [ -f "$1" ] && [ -x "$1" ]; then
+        exec "$1" --mcp
+    fi
+}
+
+rodar "${SMARTPLAYER_APPIMAGE:-}"
+rodar "$HOME/.local/bin/smartplayer"
+
+recente=""
+for arq in "$HOME"/Applications/SmartPlayer-*.AppImage; do
+    [ -f "$arq" ] && [ -x "$arq" ] || continue
+    if [ -z "$recente" ] || [ "$arq" -nt "$recente" ]; then
+        recente="$arq"
+    fi
+done
+rodar "$recente"
+
+echo "SmartPlayer não encontrado. Baixe o AppImage em https://github.com/rlb3ssa/ai-editor/releases e rode:" >&2
+echo "  chmod +x SmartPlayer-*.AppImage && ./SmartPlayer-*.AppImage --instalar" >&2
+echo "(ou guarde o AppImage em ~/Applications, ou defina SMARTPLAYER_APPIMAGE com o caminho dele)" >&2
+exit 1

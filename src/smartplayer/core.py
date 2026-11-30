@@ -1,4 +1,4 @@
-"""Núcleo do AI Editor: caminhos, tempo, versões, ffmpeg e metadados.
+"""Núcleo do SmartPlayer: caminhos, tempo, versões, ffmpeg e metadados.
 
 Usado tanto pela janela (app.py) quanto pelo servidor MCP (mcp_server.py).
 """
@@ -21,17 +21,17 @@ from . import binarios
 from .lixeira import mover_para_lixeira
 
 # ---------------------------------------------------------------- caminhos
-# Modo desenvolvimento: rodando do código-fonte (não empacotado). Pode ser forçado com AI_EDITOR_DEV=0/1.
+# Modo desenvolvimento: rodando do código-fonte (não empacotado). Pode ser forçado com SMARTPLAYER_DEV=0/1.
 # A instância dev usa outro nome/socket, para conviver com a versão instalada.
-_dev_env = os.environ.get("AI_EDITOR_DEV")
+_dev_env = os.environ.get("SMARTPLAYER_DEV")
 DEV = (_dev_env == "1") if _dev_env in ("0", "1") else not getattr(__import__("sys"), "frozen", False)
-NOME = "ai-editor-dev" if DEV else "ai-editor"
-TITULO = "AI Editor (dev)" if DEV else "AI Editor"
+NOME = "smartplayer-dev" if DEV else "smartplayer"
+TITULO = "SmartPlayer (dev)" if DEV else "SmartPlayer"
 FONTE_DIR = Path(__file__).resolve().parent
 
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir())) / NOME
 SOCKET_PATH = RUNTIME_DIR / "controle.sock"
-CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "ai-editor"
+CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "smartplayer"
 
 
 def ferramenta(nome: str) -> str | None:
@@ -165,7 +165,7 @@ def _corrigir_fps_vfr(probe: dict, path) -> None:
                                119.88: "120000/1001"}.get(fps, f"{int(fps)}/1")
         if _fps_stream({"r_frame_rate": s.get("r_frame_rate", "0/0")}) > 240:
             s["r_frame_rate"] = s["avg_frame_rate"]
-        s["ai_editor_fps_medido"] = True
+        s["smartplayer_fps_medido"] = True
 
 
 def faixas_audio(probe: dict) -> list[dict]:
@@ -2793,7 +2793,7 @@ def borrar_area(doc: Documento, retangulos=None, trajetoria=None, modo: str = "b
 # que re-encoda a imagem); a faixa editada é re-encodada com codec_audio(ext) e as tags reaplicadas.
 # Medições (piso de ruído, voz/silêncio) vêm de janelas de 50 ms do astats (`niveis_audio`).
 
-MODELOS_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "ai-editor" / "modelos"
+MODELOS_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "smartplayer" / "modelos"
 _INTENSIDADES = {"leve": 10.0, "media": 20.0, "média": 20.0, "medio": 20.0, "forte": 32.0}
 # limitador depois de somar música e voz: teto 0,97 (≈ -0,26 dBFS), sem auto-nível (level=1, o padrão do
 # ffmpeg 6.1, normaliza a saída para 0 dB) e com o atraso de lookahead compensado (latency=1)
@@ -2985,7 +2985,7 @@ def _intensidade_db(intensidade) -> float:
 
 
 def modelo_rnnoise() -> Path | None:
-    """Primeiro modelo .rnnn em ~/.local/share/ai-editor/modelos/rnnoise (nada é baixado)."""
+    """Primeiro modelo .rnnn em ~/.local/share/smartplayer/modelos/rnnoise (nada é baixado)."""
     pasta = MODELOS_DIR / "rnnoise"
     ms = sorted(pasta.glob("*.rnnn")) if pasta.is_dir() else []
     return ms[0] if ms else None
@@ -3049,7 +3049,7 @@ def reduzir_ruido(doc: Documento, metodo: str = "afftdn", intensidade="media", f
       retirado) e ajusta o piso (nf) a partir do nível medido. Sem pausas, estima pelo nível mais baixo.
     metodo 'anlmdn' (médias não locais): mais suave, sem perfil; ~10× mais lento.
     metodo 'rnnoise' (arnndn, rede neural para voz): precisa de um modelo .rnnn em
-      ~/.local/share/ai-editor/modelos/rnnoise/ (não é baixado automaticamente).
+      ~/.local/share/smartplayer/modelos/rnnoise/ (não é baixado automaticamente).
     metodo 'deepfilternet' (rede neural DeepFilterNet 3, melhor para voz com ruído variado: trânsito,
       teclado, eco, vento): baixado no primeiro uso (~36 MB, `deepfilter.py`); ~3× o tempo real por núcleo,
       blocos em paralelo. A intensidade vira o limite de atenuação (leve 12 dB, media 24 dB, forte = sem limite).
